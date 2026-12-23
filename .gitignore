@@ -1,0 +1,10 @@
+# Ferramentas locais e arquivos gerados
+.tools/
+build/
+sourcemap.json
+*.rbxl.lock
+*.rbxlx.lock
+# Versões antigas do jogo: só a mais nova vai para o GitHub
+place/ScrapRacing.rbxl
+place/ScrapRacing-v1.8.rbxl
+place/ScrapRacing-v1.9.rbxl

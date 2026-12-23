@@ -1,0 +1,25 @@
+-- Ponto de partida do servidor: liga os serviços na ordem em que dependem uns dos outros.
+local Server = script.Parent
+
+local BuildService = require(Server.Build.BuildService)
+local CarSaveService = require(Server.Save.CarSaveService)
+local DamageService = require(Server.Vehicle.DamageService)
+local MatchService = require(Server.Match.MatchService)
+local PlotService = require(Server.Build.PlotService)
+local ServerNet = require(Server.Net.ServerNet)
+local TestDriveService = require(Server.Vehicle.TestDriveService)
+local RaceTrackBuilder = require(Server.World.RaceTrackBuilder)
+local VehicleService = require(Server.Vehicle.VehicleService)
+local WorkshopBuilder = require(Server.World.WorkshopBuilder)
+
+local plots, rampTop, hillTop = WorkshopBuilder.build()
+RaceTrackBuilder.build()
+BuildService.start()
+DamageService.start()
+VehicleService.start()
+TestDriveService.start(rampTop, hillTop)
+PlotService.start(plots)
+CarSaveService.start()
+MatchService.start()
+ServerNet.start()
+print("[Scrap Racing] servidor pronto")

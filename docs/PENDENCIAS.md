@@ -1,0 +1,123 @@
+# Pendências e decisões
+
+Nada aqui é decisão aprovada. Quando você decidir, o valor vai para a configuração indicada e a linha sai desta lista.
+
+## Decisões suas que mudam o documento mestre
+
+| Versão | Decisão | O que dizia o documento mestre |
+|---|---|---|
+| 1.10 | A descida sem motor deve ser muito inclinada | 4.2: não diz a inclinação |
+| 1.9 | Carros salvos dentro do catálogo, com um carro pronto | Seção 7: ficam na garagem pessoal, da Fase 8 |
+| 1.5 | Não há combustível nem bateria: basta um motor | Seção de propulsão: motores usam bateria ou combustível |
+| 1.8 | Sem aviões por enquanto: só carros e barcos | 4.1: o modo Motorized inclui aviões |
+| 1.7 | Hélices, propulsores e rodas não têm limite próprio, só os limites gerais de peças, peso e conexões | Seção 6: limites a definir |
+| 1.7 | Mapa só com uma descida, para carrinhos sem motor | É a base do modo Scrap Cart (4.2), da Fase 6 |
+| 1.6 | Tela de itens parecida com a do Garry's Mod, com os itens em 3D | 5.4 pede pré-visualização, sem dizer como |
+| 1.5 | Catálogo separado em móveis e partes de veículos | 5.4: categorias pela origem do objeto |
+| 1.5 | Agrupar e conectar são uma ação só | 5.2 e 5.3: agrupar e conectar são ferramentas separadas |
+
+## Valores provisórios em uso no protótipo
+
+| Item | Valor provisório | Onde mudar |
+|---|---|---|
+| Limite de peças por veículo | 60 | `BuildConfig.Limits.MaxPieces` |
+| Limite de peso | 3000 | `BuildConfig.Limits.MaxMass` |
+| Limite de conexões | 120 | `BuildConfig.Limits.MaxConnections` |
+| Limite de motores | 4 | `BuildConfig.Limits.MaxMotors` |
+| Resistência da água e direção das hélices | ver arquivo | `VehicleConfig.Water` e `VehicleConfig.Thrust` |
+| Limite de luzes | 8 | `BuildConfig.Limits.MaxLights` |
+| Giro com o botão direito: para de 15 em 15 graus e fica reto a menos de 20 | ver arquivo | `BuildConfig.DragTurn` |
+| Lago de teste | ver arquivo | `BuildConfig.TestLake` |
+| Ações que dá para desfazer | 50 | `BuildConfig.HistorySize` |
+| Tamanho da vaga | 40 × 40, altura 30 (studs) | `BuildConfig.PlotSize` |
+| Distância que o UNIR TUDO alcança | 2 studs | `BuildConfig.UnifyReach` |
+| Espaço entre a carroceria e o chão | 1 stud | `BuildConfig.GroundClearance` |
+| 91 peças: peso, atrito, elasticidade, resistência e força dos motores | ver arquivo | `PartCatalog.List` |
+| Espaços para carros salvos: 5, como na seção 7.1 | 5 | `BuildConfig.MaxSavedCars` |
+| Rampa de teste: 60 graus, descendo 72 studs e ficando plana aos poucos no fim | ver arquivo | `BuildConfig.TestRamp` |
+| Ângulo do volante, força do freio, velocidade de ré | ver arquivo | `VehicleConfig.Drive` |
+| Descida: começa em 60 graus, 250 studs acima do campo, e fica plana aos poucos | ver arquivo | `BuildConfig.TestHill` |
+| Resistência do ar na descida: 10% da velocidade por segundo, para o carrinho parar dentro do mapa | 0.1 | `VehicleConfig.HillDrag` |
+| Espera por jogadores: 20 s, ou 5 s se todos do servidor já entraram | ver arquivo | `MatchConfig.Seconds` |
+| Contagem da largada (5 s) e tela de resultados (25 s) | ver arquivo | `MatchConfig.Seconds` |
+| Corrida que nunca termina: elimina quem passa 120 s sem avançar pelo menos 20 studs na pista | ver arquivo | `MatchConfig.Elimination` |
+| Parado: mexer-se menos de 4 studs em 30 s | ver arquivo | `MatchConfig.Elimination` |
+| Sucata por corrida: 20 por participar, 30 por chegar, e 50, 30 ou 20 para os três primeiros | ver arquivo | `MatchConfig.Reward` |
+| Pista de corrida de teste: 8,6 mil studs, menos de 2 minutos. O documento pede de 5 a 8 minutos, que ficam para os mapas da Fase 7 | ver arquivo | `MatchConfig.Track` |
+| Aderência de cada tipo de roda em cada chão | ver arquivo | `VehicleConfig.WheelGrip` |
+| Batida segura até 30 studs/s (era 25; a rampa de 60 graus chegava perto disso sem bater); peça se solta com 40% da vida | ver arquivo | `VehicleConfig.Damage` |
+
+Os limites de peças e de conexões não foram medidos com 12 jogadores. Agora que há motores e danos, a medição já pode ser feita.
+
+## Regras de veículo que escolhi para poder testar
+
+O documento mestre não define estes pontos. Funcionam assim por enquanto, até você decidir:
+
+1. A força dos motores se divide igualmente entre todas as rodas ligadas ao banco do piloto. O motor pode ficar em qualquer lugar do veículo.
+2. Viram só as rodas da metade da frente, e o jogador não escolhe quais.
+3. Você decidiu que o Banco do motorista define se o veículo anda. Falta decidir: pode haver mais de um? Hoje pode, e vale o primeiro colocado.
+4. A câmera acompanha as curvas do veículo. O botão direito do mouse continua girando a visão.
+5. Peça danificada escurece e enfraquece, mas não muda de forma. Deformação e parafusos ainda não existem.
+6. A Cadeira velha virou enfeite: não dá mais para sentar nela.
+7. Peça nova ou movida se une a tudo em que encosta. Cada roda se prende a uma peça só.
+8. A primeira roda levanta o veículo do chão, e as outras ficam na altura dela. Dá para mudar com Subir e Descer.
+
+9. Motores elétricos e a combustão só diferem na força. Os propulsores também não gastam nada.
+10. O mesmo motor move rodas e hélices ao mesmo tempo, sem perder força. É o que permite veículos anfíbios.
+11. A hélice de barco só empurra dentro da água, e o ventilador só fora dela. O propulsor funciona nos dois lugares, sem motor, mas não vira nem dá ré.
+12. Toda hélice vira junto com o volante. Não há leme.
+13. Cada peça sustenta um peso fixo na água, definido no catálogo. Não entra água no casco.
+14. Criei uma terceira aba no catálogo, **Sucata e materiais**, para tábua, viga, chapa, barril, caixote e bola, que não são móveis nem partes de veículos.
+15. Farol e Lanterna traseira ficam sempre acesos.
+16. O botão direito é da câmera, e com Ctrl gira a peça. Com peça na mão ou selecionada, o scroll sobe e desce; para o zoom, solte a peça ou segure Shift.
+17. Separar desfaz as conexões entre as peças do conjunto. As ligações delas com o resto do carro continuam.
+18. As peças ganharam aparência de objeto, feita com formas simples do Roblox. São desenhos próprios, sem nenhum arquivo do Garry's Mod. Modelos definitivos, com mais detalhe, ficam para a fase de arte.
+19. A aparência não muda a colisão: cada peça continua batendo e encaixando como uma caixa, um cilindro ou uma bola. Uma roda não entra no vão embaixo de uma mesa, por exemplo.
+20. Na descida, motores, hélices e propulsores não têm força, mesmo que estejam no veículo.
+21. Roda com peso demais não quebra: perde aderência. O peso é dividido igualmente entre as rodas.
+22. Cada carro salvo recebe um nome automático, como "Carro 1". Nome escolhido pelo jogador precisa passar pelo filtro de texto do Roblox, e fica para a Fase 8.
+23. Salvar cria sempre um carro novo. Para atualizar um, salve de novo e apague o antigo.
+
+## Regras da partida que escolhi para poder testar
+
+1. A oficina faz o papel do lobby: quem não está em uma partida constrói e testa livremente.
+2. Há uma partida por vez em cada servidor. Quem clica em **JOGAR CORRIDA** com uma em andamento fica na fila da próxima.
+3. A partida pode começar com um jogador só, para dar para testar.
+4. O carro que já estava na vaga entra na partida. Quem chega à largada sem Banco do motorista começa eliminado.
+5. O jogador pode desistir com **V**, duas vezes. Reiniciar o personagem também conta como desistir.
+6. Quem termina volta à vaga depois de 3 segundos e pode mexer na construção enquanto espera os outros. Não há câmera para assistir.
+7. Um pulo impossível na posição elimina o jogador. É uma conferência básica: trapaças pequenas de velocidade só serão pegas na Fase 12.
+8. A Sucata aparece nos resultados, mas não é guardada nem serve para nada até a Fase 9.
+9. A corrida é só do modo com motor. **Trocar de modo** entra com o Scrap Cart, na Fase 6.
+10. A pista é toda de terra firme: um barco sem rodas não corre nela.
+
+## Fase 5
+
+A partida funciona inteira em um servidor só. Falta separar o lobby e as partidas em servidores diferentes, como pede a seção 10.1: isso só funciona com o jogo publicado, porque usa o teletransporte do Roblox. A formação de grupos também fica para depois, com a Fase 11.
+
+## Fase 4
+
+Carros e barcos estão prontos. Os aviões saíram na 1.8, porque era difícil demais montar e pilotar um. O código e as peças continuam guardados em `build/codigo-v1.7` e em `build/ScrapRacing-v1.7.rbxl`; se voltarem, precisam de um jeito mais simples de montar. A fase só termina quando você aprovar.
+
+## Pendências do documento mestre (seção 32)
+
+| Pendência | Precisa ser decidida antes da |
+|---|---|
+| Limites de peças, peso e conexões | Fase 3 (valores definitivos: Fase 13) |
+| Atributos de cada peça do catálogo | Fase 3 |
+| Corrida em que um veículo anda, mas nunca chega | Fase 5 (há uma regra provisória) |
+| Corrida que nunca termina | Fase 5 (a mesma regra provisória) |
+| Tempo para remover jogador AFK | Fase 5 |
+| Segunda tentativa do Scrap Cart depois de cruzar a chegada na primeira | Fase 6 |
+| Preços e recompensas | Fase 9 |
+| Sucata por duplicata, por categoria e raridade | Fase 9 |
+| Se os pacotes de moedas incluem Sucata | Fase 10 |
+| Preços em Robux | Fase 10 |
+| Taxa do mercado | Depois do lançamento |
+
+## Pontos que notei e que precisam da sua atenção
+
+1. **Vender Sucata por Robux afeta as caixas.** Se Sucata puder ser comprada, caixas pagas com Sucata também podem contar como item aleatório pago, e o bloqueio por PolicyService teria de valer para elas. Confirmar na documentação vigente antes da Fase 10.
+2. **O painel externo (seção 22) não roda no Roblox.** Exige um site hospedado à parte, com login próprio e possível custo mensal. Decidir a hospedagem antes da Fase 12.
+3. **Lobby e partidas serão lugares (places) diferentes da mesma experiência.** O código comum precisa estar igual nos dois. Definir o método quando o jogo for publicado.
+4. **Peças raras mais fortes e vendidas por Robux** podem criar vantagem paga. O documento permite, com teste de equilíbrio. Definir na Fase 9 qual diferença é aceitável.
