@@ -2,6 +2,27 @@
 
 O que você precisa testar em cada versão. Diga quais fez e se deram certo; a situação só muda com a sua resposta.
 
+## v1.12: modo sem motor
+
+| Nº | O que fazer | O que deve acontecer | Situação |
+|---|---|---|---|
+| 1 | Na vaga, use o **Carro pronto** e clique em **JOGAR SEM MOTOR**, o botão azul à esquerda | A construção começa e o motor some do carro | Pendente |
+| 2 | Abra o catálogo com **B** e tente colocar um motor | O jogo recusa e explica que motores não valem nesta partida | Pendente |
+| 3 | Em **Carros salvos**, use o **Carrinho sem motor**. Clique em **PULAR ESPERA** | Aparece **TENTATIVA 1 DE 2**, e o carrinho larga no alto do morro em **JÁ!** | Pendente |
+| 4 | Deixe o carrinho descer e vá virando com **A** e **D** | A tela mostra a tentativa, a posição e a distância. Quando ele para, ou cruza a chegada, a tentativa acaba | Pendente |
+| 5 | Espere a segunda tentativa e, no meio dela, aperte **V** duas vezes | A segunda larga sozinha; o primeiro **V** pergunta, e o segundo encerra | Pendente |
+| 6 | Olhe os **RESULTADOS** | Vale a melhor das duas distâncias, com a Sucata ganha | Pendente |
+| 7 | Clique em **JOGAR DE NOVO**, monte um carrinho seu e tente ir mais longe | Entra de novo no modo sem motor; carrinhos diferentes chegam a distâncias diferentes | Pendente |
+| 8 | Volte à oficina e clique em **JOGAR CORRIDA** | A corrida com motor continua funcionando como antes | Pendente |
+
+## v1.11: atalho que abre o jogo direto
+
+| Nº | O que fazer | O que deve acontecer | Situação |
+|---|---|---|---|
+| 1 | Dê dois cliques no atalho **Scrap Racing**, na Área de Trabalho | O Studio abre e, em cerca de meio minuto, você já está na oficina, sem apertar F5. O canto da tela mostra **v1.11** | Pendente |
+| 2 | Clique no jogo, ande e abra o catálogo com **B** | Mouse e teclado funcionam como antes | Pendente |
+| 3 | Aperte o botão vermelho de parar, no alto da janela | O jogo para e o Studio fecha sozinho | Pendente |
+
 ## v1.10: descida sem motor muito mais inclinada e partidas com corrida
 
 | Nº | O que fazer | O que deve acontecer | Situação |

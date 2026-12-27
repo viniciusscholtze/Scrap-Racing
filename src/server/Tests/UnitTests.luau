@@ -30,6 +30,7 @@ local VehicleConfig = require(ReplicatedStorage.Shared.Config.VehicleConfig)
 local MatchConfig = require(ReplicatedStorage.Shared.Config.MatchConfig)
 local RaceTrack = require(ReplicatedStorage.Shared.Race.RaceTrack)
 local TrackPath = require(ReplicatedStorage.Shared.Race.TrackPath)
+local CartTrack = require(ReplicatedStorage.Shared.Race.CartTrack)
 local RaceReferee = require(script.Parent.Parent.Match.RaceReferee)
 
 local UP = Vector3.new(0, 1, 0)
@@ -156,7 +157,7 @@ local tests: { [string]: () -> () } = {
 			local status = state:status()
 			equal(status.Loose, 0)
 			equal(status.Wheels, 4)
-			assert(status.Motors > 0 and not status.Overloaded, "sem motor ou com peso demais")
+			assert((status.Motors > 0) == (ready.Id == "ready1") and not status.Overloaded, "motor errado ou peso demais")
 			near(state:lowestPoint(), 0)
 			for idA, a in state.pieces do
 				for idB, b in state.pieces do
@@ -810,7 +811,10 @@ local tests: { [string]: () -> () } = {
 		judge:eliminate("a", "Left", 3) -- quem já chegou não perde o resultado
 		equal(judge.racers.a.Status, "Finished")
 		equal(judge:isOver(), true)
-		assert(judge:reward("a", 1) > judge:reward("b", 2) and judge:reward("c", 3) == 0)
+		local function reward(id: string, place: number): number
+			return RaceReferee.reward(judge:outcome(id), place)
+		end
+		assert(reward("a", 1) > reward("b", 2) and reward("c", 3) == 0)
 	end,
 	["corrida: parado por 30 segundos ou sem avançar elimina"] = function()
 		local judge = sampleRace({ "parado", "roda", "anda" })
@@ -826,6 +830,57 @@ local tests: { [string]: () -> () } = {
 		near(judge.racers.parado.Time, 30)
 		equal(judge.racers.roda.Reason, "NoAdvance")
 		equal(judge.racers.anda.Status, "Racing")
+	end,
+	["sem motor: no plano, quem para termina logo; na ladeira, valem os 30 segundos"] = function()
+		local path = CartTrack.Path
+		local judge = RaceReferee.new({ Path = path, HalfWidth = math.huge, StartLine = 0, Finish = 3000, RestBelowY = -60 }, 0)
+		local top = path:frameAt(0).Position
+		judge:add("plano", top + Vector3.new(0, -80, 0))
+		judge:add("ladeira", top + Vector3.new(0, 100, 0))
+		for second = 1, 6 do
+			judge:sample("plano", second, top + Vector3.new(0, -80, 0))
+			judge:sample("ladeira", second, top + Vector3.new(0, 100, 0))
+		end
+		equal(judge.racers.plano.Reason, "Stopped")
+		equal(judge.racers.ladeira.Status, "Racing")
+	end,
+	["sem motor: vale a melhor tentativa, na ordem do documento mestre"] = function()
+		local function result(status: any, distance: number, time: number): RaceReferee.Outcome
+			return { Status = status, Reason = nil, Distance = distance, Time = time }
+		end
+		local order = RaceReferee.rank({
+			longe = result("Out", 900, 50),
+			perto = result("Out", 800, 10),
+			empate = result("Out", 900, 40),
+			chegou = result("Finished", 1000, 90),
+			antes = result("Finished", 1000, 80),
+		})
+		equal(table.concat(order, " "), "antes chegou empate longe perto")
+		assert(RaceReferee.isBetter(result("Out", 500, 9), result("Out", 400, 1)))
+	end,
+	["sem motor: doze lugares lado a lado, todos na mesma altura"] = function()
+		local first = CartTrack.gridSlot(1)
+		for index = 1, MatchConfig.MaxPlayers do
+			local slot = CartTrack.gridSlot(index)
+			near(slot.Position.Y, first.Position.Y)
+			near(slot.Position.Z, first.Position.Z)
+			assert(math.abs(slot.Position.X - BuildConfig.TestHill.OffsetX) < 300, `lugar {index}`)
+			for other = 1, index - 1 do
+				assert((slot.Position - CartTrack.gridSlot(other).Position).Magnitude > 49, "lugares perto demais")
+			end
+		end
+	end,
+	["sem motor: motores, hélices e propulsores saem, e a cópia não muda junto"] = function()
+		local state = BuildState.new()
+		BuildProject.apply(state, ReadyCars[1].Project)
+		local copied = state:copy()
+		equal(state:removePropulsion(), 1)
+		equal(state:status().Motors, 0)
+		equal(copied:status().Motors, 1)
+		equal(copied.pieceCount, state.pieceCount + 1)
+		equal(state:status().Loose, 0)
+		equal(NetDefinitions.JoinMatch.Args[1]("ScrapCart"), true)
+		equal(NetDefinitions.JoinMatch.Args[1]("Outro"), false)
 	end,
 	["corrida: teletransporte e atalho não valem"] = function()
 		local judge = sampleRace({ "pula", "fora", "nan", "atraso", "sem" })

@@ -38,6 +38,8 @@ export type Status = {
 	Overloaded: boolean,
 	Floats: boolean,
 	Loose: number,
+	-- Partida sem motor: basta o banco e as rodas.
+	Motorless: boolean,
 }
 
 local BACKGROUND = Color3.fromRGB(32, 34, 38)
@@ -390,7 +392,7 @@ function BuildUI.setStatus(self: BuildUI, status: Status, isTouch: boolean)
 	}
 	-- Só cobra o que falta para o tipo de veículo que está sendo montado.
 	local thrusters = status.Propellers + status.Rockets
-	if status.Motors > 0 or status.Rockets == 0 then
+	if not status.Motorless and (status.Motors > 0 or status.Rockets == 0) then
 		table.insert(parts, has("check.motor", status.Motors))
 	end
 	if status.Wheels > 0 or thrusters == 0 then
@@ -406,7 +408,7 @@ function BuildUI.setStatus(self: BuildUI, status: Status, isTouch: boolean)
 	end
 	table.insert(parts, item("check.loose", status.Loose == 0, tostring(status.Loose)))
 	local text = table.concat(parts, "   ")
-	local moves = status.Rockets > 0 or (status.Motors > 0 and (status.Wheels > 0 or status.Propellers > 0))
+	local moves = (status.Motorless and status.Wheels > 0) or status.Rockets > 0 or (status.Motors > 0 and (status.Wheels > 0 or status.Propellers > 0))
 	if status.HasDriver and moves and status.Loose == 0 then
 		text ..= `\n<font color="#7CE38B">{t("check.ready")}</font>`
 	end

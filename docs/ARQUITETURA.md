@@ -57,13 +57,16 @@ O fim do nome do arquivo define o tipo do script, pela regra da Sincronização 
 | `Shared/Vehicle/WaterVolumes` | Onde há água no mundo |
 | `Shared/Race/TrackPath` | O caminho da pista e quanto cada veículo já percorreu dela |
 | `Shared/Race/RaceTrack` | A pista em uso: largada, chegada e comprimento |
+| `Shared/Race/CartTrack` | A descida do modo sem motor: largada lado a lado e chegada |
 | `Shared/Util/RateLimiter` | Limita ações por segundo |
 | `Server/Main` | Liga os serviços |
 | `Server/Net/ServerNet` | Recebe e confere todo pedido |
 | `Server/World/WorkshopBuilder` | Monta a oficina, a rampa, o lago, a descida e o campo provisórios |
 | `Server/World/RaceTrackBuilder` | Monta a pista de corrida provisória |
-| `Server/World/WorldParts` | Cria os blocos dos cenários |
+| `Server/World/CartTrackBuilder` | Marca a chegada do modo sem motor |
+| `Server/World/WorldParts` | Cria os blocos, pórticos e faixas dos cenários |
 | `Server/Match/MatchService` | Conduz a partida: fila, construção, corrida e resultados |
+| `Server/Match/MatchModes` | O que muda entre a corrida e o modo sem motor |
 | `Server/Match/RaceReferee` | O juiz: chegada, eliminação, classificação e recompensa |
 | `Server/Build/PlotService` | Dá uma vaga a cada jogador |
 | `Server/Build/BuildState` | A construção como dados, com grupos; aplica as regras e os limites |
@@ -144,6 +147,8 @@ O cliente nunca cria nem altera peças de verdade. A prévia é só um desenho l
 - **Não há checkpoints, mas há conferência.** O juiz acompanha onde cada veículo está ao longo da pista e só procura perto do lugar anterior. Quem corta caminho não avança, e a chegada só vale para quem percorreu a pista.
 - **A situação da partida vai por atributos.** O servidor escreve, e as telas só leem. Quem entra no meio de uma partida já recebe tudo certo.
 - **Emendas de curva ficam enterradas.** Um veículo rápido tropeçava na quina entre dois blocos da descida. Cada bloco avança por dentro do vizinho, e a quina some.
+- **Um condutor só para os dois modos.** O `MatchService` não sabe qual é o modo: pista, tentativas e proibição de motores vêm de `MatchModes`. Um modo novo é uma entrada nova.
+- **O carrinho é copiado na primeira largada.** As duas tentativas usam essa cópia, então mexer na vaga entre elas não muda nada.
 - **Sem ajuda para dirigir.** Nada corrige a trajetória nem impede capotar, como pede a seção 4.1.
 
 ## Para adicionar uma peça

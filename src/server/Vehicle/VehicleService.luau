@@ -2,6 +2,7 @@
 	O veículo que cada jogador tem no mundo, seja no teste ou na corrida: coloca, segura, solta e tira.
 	Cada jogador tem no máximo um. A vaga avisa o cliente pelo atributo Testing.
 ]]
+local BuildState = require(script.Parent.Parent.Build.BuildState)
 local BuildService = require(script.Parent.Parent.Build.BuildService)
 local PlotService = require(script.Parent.Parent.Build.PlotService)
 local DamageService = require(script.Parent.DamageService)
@@ -10,12 +11,17 @@ local VehicleAssembler = require(script.Parent.VehicleAssembler)
 export type Vehicle = VehicleAssembler.Vehicle
 export type Place = "Land" | "Water" | "Hill" | "Race"
 
+-- State: a construção a montar; sem ela, a que está na vaga. IsHeld: parado até o release.
+-- IsUnpowered: motores, hélices e propulsores não têm força.
+export type Options = { State: BuildState.BuildState?, IsHeld: boolean, IsUnpowered: boolean }
+
 local RELEASE_SECONDS = 0.1
 
 local VehicleService = {}
 
 local vehicles: { [Player]: Vehicle } = {}
 local vehicleFolder: Folder
+local isHillReserved = false
 
 local function getHumanoid(player: Player): Humanoid?
 	local character = player.Character
@@ -94,30 +100,32 @@ function VehicleService.release(player: Player)
 end
 
 -- Monta uma cópia da construção e senta o dono nela. originFor recebe o ponto mais baixo do veículo
--- e devolve onde fica o centro do chão da vaga. Com isHeld, fica parado até o release.
+-- e devolve onde fica o centro do chão da vaga.
 function VehicleService.launch(
 	player: Player,
 	place: Place,
 	originFor: (plotX: number, lowest: number) -> CFrame,
-	isHeld: boolean
+	options: Options
 ): (boolean, string?)
 	local plot = PlotService.get(player)
-	local state = BuildService.getState(player)
+	local state = options.State or BuildService.getState(player)
 	if not plot or not state then
 		return false, "NoPlot"
 	elseif vehicles[player] then
 		return false, "Testing"
+	elseif place == "Hill" and isHillReserved then
+		return false, "HillBusy"
 	elseif state.pieceCount == 0 then
 		return false, "EmptyBuild"
 	elseif not state:driver() then
 		return false, "NoDriver"
 	end
 	local origin = originFor(plot.Origin.Position.X, state:lowestPoint())
-	local vehicle = VehicleAssembler.assemble(state, origin, `Vehicle_{player.UserId}`, vehicleFolder, place == "Hill")
+	local vehicle = VehicleAssembler.assemble(state, origin, `Vehicle_{player.UserId}`, vehicleFolder, options.IsUnpowered)
 	vehicles[player] = vehicle
 	plot.Model:SetAttribute("TestPlace", place)
 	plot.Model:SetAttribute("Testing", true)
-	if not isHeld then
+	if not options.IsHeld then
 		VehicleService.release(player)
 	end
 	seatOwner(vehicle, player)
@@ -138,8 +146,26 @@ function VehicleService.remove(player: Player, expected: Vehicle?): boolean
 	clear(player, plot)
 	-- Espera o banco soltar o personagem antes de trazê-lo de volta.
 	task.wait(RELEASE_SECONDS)
-	returnToPlot(player, plot)
+	-- Se nesse instante ele já largou de novo, levar o personagem arrastaria o veículo novo junto.
+	if not vehicles[player] then
+		returnToPlot(player, plot)
+	end
 	return true
+end
+
+-- Durante uma corrida na descida, quem está só treinando nela volta para a vaga.
+function VehicleService.reserveHill(isReserved: boolean)
+	isHillReserved = isReserved
+	if isReserved then
+		for player in table.clone(vehicles) do
+			local plot = PlotService.get(player)
+			if plot and plot.Model:GetAttribute("TestPlace") == "Hill" then
+				task.spawn(function()
+					VehicleService.remove(player)
+				end)
+			end
+		end
+	end
 end
 
 function VehicleService.start()

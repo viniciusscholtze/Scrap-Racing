@@ -5,6 +5,8 @@
 ]]
 local MatchConfig = {}
 
+export type ModeId = "Motorized" | "ScrapCart"
+
 MatchConfig.MaxPlayers = 12
 
 MatchConfig.Seconds = {
@@ -34,6 +36,15 @@ MatchConfig.Reward = {
 	Participation = 20,
 	Finish = 30,
 	ByPlace = { 50, 30, 20 },
+}
+
+-- Carrinhos sem motor. As duas tentativas são do documento mestre; o resto é PROVISÓRIO.
+MatchConfig.ScrapCart = {
+	Attempts = 2,
+	FinishDistance = 3600, -- da largada até a chegada, vista de cima; o campo acaba pouco depois de 4000
+	-- No plano, um carrinho parado não anda mais. Em vez dos 30 segundos, bastam estes.
+	RestSeconds = 5,
+	RestHeight = 20, -- até esta altura acima do campo conta como plano
 }
 
 -- PROVISÓRIO: pista de teste das corridas. Os mapas de verdade são da Fase 7.

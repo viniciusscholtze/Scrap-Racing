@@ -7,8 +7,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local MatchConfig = require(ReplicatedStorage.Shared.Config.MatchConfig)
 local TrackPath = require(ReplicatedStorage.Shared.Race.TrackPath)
 
--- Still: parado. NoAdvance: anda, mas não avança. InvalidMove: movimento impossível.
-export type Reason = "Still" | "NoAdvance" | "InvalidMove" | "Destroyed" | "GaveUp" | "Left" | "NoVehicle"
+-- Still: parado. Stopped: no plano, sem motor, não anda mais. NoAdvance: anda, mas não avança. InvalidMove: movimento impossível.
+export type Reason = "Still" | "Stopped" | "NoAdvance" | "InvalidMove" | "Destroyed" | "GaveUp" | "Left" | "NoVehicle"
 export type Racer = {
 	Status: "Racing" | "Finished" | "Out",
 	Reason: Reason?,
@@ -25,7 +25,10 @@ export type Racer = {
 	AdvanceMark: number,
 	AdvanceSince: number,
 }
-export type Track = { Path: TrackPath.TrackPath, HalfWidth: number, StartLine: number, Finish: number }
+-- RestBelowY: abaixo desta altura é plano, e um carrinho sem motor que parou não anda mais.
+export type Track = { Path: TrackPath.TrackPath, HalfWidth: number, StartLine: number, Finish: number, RestBelowY: number? }
+-- O que ficou de uma tentativa. Distance conta da linha de largada.
+export type Outcome = { Status: "Racing" | "Finished" | "Out", Reason: Reason?, Distance: number, Time: number }
 type Data = { track: Track, racers: { [any]: Racer }, startedAt: number }
 
 local RaceReferee = {}
@@ -125,7 +128,10 @@ function RaceReferee.sample(self: RaceReferee, id: any, now: number, position: V
 		racer.AdvanceMark = racer.Best
 		racer.AdvanceSince = now
 	end
-	if now - racer.StillSince >= rules.StillSeconds then
+	local restBelow = self.track.RestBelowY
+	if restBelow and position.Y < restBelow and now - racer.StillSince >= MatchConfig.ScrapCart.RestSeconds then
+		self:eliminate(id, "Stopped", now)
+	elseif now - racer.StillSince >= rules.StillSeconds then
 		self:eliminate(id, "Still", now)
 	elseif now - racer.AdvanceSince >= rules.NoAdvanceSeconds then
 		self:eliminate(id, "NoAdvance", now)
@@ -146,31 +152,50 @@ function RaceReferee.distance(self: RaceReferee, id: any): number
 	return math.max(0, self.racers[id].Best - self.track.StartLine)
 end
 
--- Do primeiro ao último: quem chegou, pelo tempo; depois, quem foi mais longe.
-function RaceReferee.ranking(self: RaceReferee): { any }
+function RaceReferee.outcome(self: RaceReferee, id: any): Outcome
+	local racer = self.racers[id]
+	-- Um movimento impossível não vale distância nenhuma.
+	local distance = if racer.Reason == "InvalidMove" then 0 else self:distance(id)
+	return { Status = racer.Status, Reason = racer.Reason, Distance = distance, Time = racer.Time }
+end
+
+-- A ordem do documento mestre: quem chegou, depois a distância, e o tempo só para desempatar.
+function RaceReferee.isBetter(a: Outcome, b: Outcome): boolean
+	if (a.Status == "Finished") ~= (b.Status == "Finished") then
+		return a.Status == "Finished"
+	elseif a.Status ~= "Finished" and a.Distance ~= b.Distance then
+		return a.Distance > b.Distance
+	end
+	return a.Time < b.Time
+end
+
+-- Os ids do primeiro ao último.
+function RaceReferee.rank(outcomes: { [any]: Outcome }): { any }
 	local ids = {}
-	for id in self.racers do
+	for id in outcomes do
 		table.insert(ids, id)
 	end
 	table.sort(ids, function(a, b)
-		local first, second = self.racers[a], self.racers[b]
-		if (first.Status == "Finished") ~= (second.Status == "Finished") then
-			return first.Status == "Finished"
-		elseif first.Status == "Finished" then
-			return first.Time < second.Time
-		end
-		-- Durante a corrida vale onde cada um está; depois de eliminado, o mais longe a que chegou.
-		return first.Best > second.Best
+		return RaceReferee.isBetter(outcomes[a], outcomes[b])
 	end)
 	return ids
 end
 
+-- A classificação desta tentativa, com a corrida ainda em andamento ou não.
+function RaceReferee.ranking(self: RaceReferee): { any }
+	local outcomes = {}
+	for id in self.racers do
+		outcomes[id] = self:outcome(id)
+	end
+	return RaceReferee.rank(outcomes)
+end
+
 -- Sucata que esse resultado vale.
-function RaceReferee.reward(self: RaceReferee, id: any, place: number): number
-	local racer, prizes = self.racers[id], MatchConfig.Reward
-	if racer.Reason == "Left" or racer.Reason == "InvalidMove" or self:distance(id) < prizes.MinDistance then
+function RaceReferee.reward(outcome: Outcome, place: number): number
+	local prizes = MatchConfig.Reward
+	if outcome.Reason == "Left" or outcome.Reason == "InvalidMove" or outcome.Distance < prizes.MinDistance then
 		return 0
-	elseif racer.Status ~= "Finished" then
+	elseif outcome.Status ~= "Finished" then
 		return prizes.Participation
 	end
 	return prizes.Participation + prizes.Finish + (prizes.ByPlace[place] or 0)

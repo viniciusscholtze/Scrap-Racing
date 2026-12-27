@@ -169,7 +169,7 @@ local function drive(vehicle: Model): () -> ()
 		wasDriving = isDriving
 		holdSeat(isDriving)
 		if isDriving then
-			ChaseCamera.start(getForward, plot:GetAttribute("TestPlace") == "Race")
+			ChaseCamera.start(getForward, plot:GetAttribute("TestPlace") == "Race", vehicle:GetAttribute("Unpowered") == true)
 		else
 			ChaseCamera.stop()
 		end

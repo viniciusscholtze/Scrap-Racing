@@ -82,4 +82,4 @@ end
 finish.OnServerEvent:Connect(function(_, passed, failed, report)
 	endWith(passed, failed, report)
 end)
-task.delay(900, endWith, 0, 1, "[FALHOU] o cliente não terminou em 900 s")
+task.delay(1250, endWith, 0, 1, "[FALHOU] o cliente não terminou em 1250 s")

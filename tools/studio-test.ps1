@@ -1,6 +1,6 @@
 # Abre o Studio com build/Teste.rbxl, roda os testes dentro do jogo, fecha e mostra o resultado.
 # Uso, depois de tools/check.sh: tools\studio-test.ps1
-param([int]$TimeoutSeconds = 1020)
+param([int]$TimeoutSeconds = 1370)
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path

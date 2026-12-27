@@ -1,6 +1,6 @@
 # Ferramentas locais e arquivos gerados
 .tools/
-build/
+/build/
 sourcemap.json
 *.rbxl.lock
 *.rbxlx.lock
@@ -8,3 +8,5 @@ sourcemap.json
 place/ScrapRacing.rbxl
 place/ScrapRacing-v1.8.rbxl
 place/ScrapRacing-v1.9.rbxl
+place/ScrapRacing-v1.10.rbxl
+place/ScrapRacing-v1.11.rbxl

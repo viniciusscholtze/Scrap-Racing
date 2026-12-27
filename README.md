@@ -29,11 +29,19 @@ O número aparece no canto inferior direito do jogo. O histórico fica em [Versi
 | 3. Física e veículos: motores, direção, freio, danos | Pronta (versões 1.2 e 1.3), aguardando os seus testes |
 | 4. Modo Motorized: motores, hélices, propulsores e barcos | Pronta (versões 1.4 a 1.9), aguardando a sua aprovação. Os aviões saíram por enquanto |
 | 5. Partidas: fila, construção de 5 minutos, corrida, eliminação, resultados e recompensas | Em teste (versão 1.10). Falta separar lobby e partidas em servidores, o que exige publicar |
+| 6. Modo Scrap Cart: carrinhos sem motor, descida, duas tentativas | Em teste (versão 1.12) |
 
 ## Jogar
 
-1. Na pasta `place`, dê dois cliques no arquivo de versão mais nova, como `ScrapRacing-v1.10.rbxl`. O Roblox Studio abre.
-2. Aperte **F5**. A oficina só aparece com o jogo rodando, porque é montada por código.
+Dê dois cliques no atalho **Scrap Racing**, na Área de Trabalho, ou no arquivo `JOGAR.bat` desta pasta. O Roblox Studio abre a versão mais nova já com o jogo rodando. É preciso ter o Studio instalado e estar conectado à sua conta. Para sair, aperte o botão vermelho de parar ou feche a janela; se o Studio perguntar se quer salvar, escolha não salvar.
+
+O `JOGAR.bat` funciona em qualquer computador com o Studio. O atalho aponta para esta pasta; se ela mudar de lugar, crie outro:
+
+```powershell
+powershell -ExecutionPolicy RemoteSigned -File tools\jogar.ps1 -CriarAtalho
+```
+
+Para editar o jogo, abra o arquivo mais novo da pasta `place`, como `ScrapRacing-v1.12.rbxl`, e aperte **F5** para testar. A oficina só aparece com o jogo rodando, porque é montada por código.
 
 | Ação | Comando |
 |---|---|
@@ -57,7 +65,8 @@ O número aparece no canto inferior direito do jogo. O histórico fica em [Versi
 | Testar na água | Botão **TESTAR NA ÁGUA** |
 | Descer o morro sem motor | Botão **DESCIDA SEM MOTOR** |
 | Entrar em uma corrida | Botão **JOGAR CORRIDA** |
-| Desistir da corrida | **V**, duas vezes |
+| Entrar em uma partida sem motor | Botão **JOGAR SEM MOTOR** |
+| Desistir da corrida, ou encerrar a tentativa | **V**, duas vezes |
 
 O botão **Mais opções** mostra os ajustes finos, que também têm tecla: subir e descer (E / Q), girar em passos (R / T / Y), ângulo do passo (Z), encaixe na grade (G) e unir sozinho (H).
 
@@ -82,9 +91,18 @@ No celular, os mesmos comandos são botões: toque onde a peça vai ficar e depo
 4. Vence quem cruzar primeiro a faixa quadriculada. É eliminado quem fica parado por 30 segundos, perde o banco do motorista, desiste ou sai do jogo.
 5. No fim aparecem os resultados e a Sucata, que ainda não é guardada.
 
+## Partidas sem motor
+
+1. Clique em **JOGAR SEM MOTOR**. A construção também dura cinco minutos, mas motores, hélices e propulsores não valem: os que estiverem na vaga saem. Depois da partida, **Desfazer** os traz de volta.
+2. Todos largam lado a lado no alto do morro, e cada um tem duas tentativas seguidas com o mesmo carrinho.
+3. A tentativa acaba na chegada, quando o carrinho para no plano ou quando você aperta **V** duas vezes.
+4. Vale a melhor tentativa. Quem cruzou a chegada fica na frente; depois conta a distância e, no empate, o tempo.
+
+No catálogo, em **Carros salvos**, há um **Carrinho sem motor** pronto para usar.
+
 ## Carros salvos
 
-Cada jogador tem cinco espaços, além do **Carro pronto**, que já vem com o jogo. Salvar guarda tudo o que está na vaga. Usar um carro troca o que está na vaga por ele, e **Desfazer** traz de volta o anterior.
+Cada jogador tem cinco espaços, além do **Carro pronto** e do **Carrinho sem motor**, que já vêm com o jogo. Salvar guarda tudo o que está na vaga. Usar um carro troca o que está na vaga por ele, e **Desfazer** traz de volta o anterior.
 
 Os carros ficam no DataStore do Roblox, que só existe em jogo publicado:
 

@@ -74,8 +74,10 @@ function PlaceTree.build()
 	-- A oficina é pequena; o streaming será configurado junto com os mapas (Fase 7).
 	workspace.StreamingEnabled = false
 	local lighting = game:GetService("Lighting")
+	-- Sem isto o arquivo conta como iluminação antiga, e o Studio abre um aviso por cima do jogo.
+	lighting.Technology = roblox.Enum.Technology.Voxel
 	lighting.ClockTime = 14
-	lighting.Brightness = 2
+	lighting.Brightness = 3.13
 	lighting.Ambient = roblox.Color3.fromRGB(110, 110, 115)
 	return game, { name = "ScrapRacing", className = "DataModel", children = services }
 end

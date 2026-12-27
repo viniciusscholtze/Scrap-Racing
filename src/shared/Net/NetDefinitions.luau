@@ -27,6 +27,10 @@ local function optionalPlace(value: any): boolean
 	return value == nil or value == "Land" or value == "Water" or value == "Hill"
 end
 
+local function optionalMode(value: any): boolean
+	return value == nil or value == "Motorized" or value == "ScrapCart"
+end
+
 -- Lista de 1 até o limite de peças, sem buracos nem chaves estranhas.
 local function idList(value: any): boolean
 	if type(value) ~= "table" then
@@ -85,8 +89,8 @@ local NetDefinitions: { [string]: Definition } = {
 	SaveCar = { Args = {}, Rate = 1, Burst = 3 },
 	LoadCar = { Args = { id }, Rate = 1, Burst = 3 },
 	DeleteCar = { Args = { id }, Rate = 1, Burst = 3 },
-	-- Partida: entrar na fila; sair da fila, da construção ou da corrida; e, só no Studio, pular a espera.
-	JoinMatch = { Args = {}, Rate = 1, Burst = 3 },
+	-- Partida: entrar na fila de um modo (o padrão é com motor); sair da fila, da construção ou da corrida; e, só no Studio, pular a espera.
+	JoinMatch = { Args = { optionalMode }, Rate = 1, Burst = 3 },
 	LeaveMatch = { Args = {}, Rate = 1, Burst = 3 },
 	SkipPhase = { Args = {}, Rate = 1, Burst = 3 },
 }

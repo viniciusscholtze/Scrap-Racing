@@ -43,6 +43,7 @@ Nada aqui é decisão aprovada. Quando você decidir, o valor vai para a configu
 | Corrida que nunca termina: elimina quem passa 120 s sem avançar pelo menos 20 studs na pista | ver arquivo | `MatchConfig.Elimination` |
 | Parado: mexer-se menos de 4 studs em 30 s | ver arquivo | `MatchConfig.Elimination` |
 | Sucata por corrida: 20 por participar, 30 por chegar, e 50, 30 ou 20 para os três primeiros | ver arquivo | `MatchConfig.Reward` |
+| Chegada do modo sem motor: a 3600 studs da largada. O **Carrinho sem motor** chega; o **Carro pronto** sem o motor para perto de 3260 | ver arquivo | `MatchConfig.ScrapCart` |
 | Pista de corrida de teste: 8,6 mil studs, menos de 2 minutos. O documento pede de 5 a 8 minutos, que ficam para os mapas da Fase 7 | ver arquivo | `MatchConfig.Track` |
 | Aderência de cada tipo de roda em cada chão | ver arquivo | `VehicleConfig.WheelGrip` |
 | Batida segura até 30 studs/s (era 25; a rampa de 60 graus chegava perto disso sem bater); peça se solta com 40% da vida | ver arquivo | `VehicleConfig.Damage` |
@@ -88,8 +89,21 @@ O documento mestre não define estes pontos. Funcionam assim por enquanto, até 
 6. Quem termina volta à vaga depois de 3 segundos e pode mexer na construção enquanto espera os outros. Não há câmera para assistir.
 7. Um pulo impossível na posição elimina o jogador. É uma conferência básica: trapaças pequenas de velocidade só serão pegas na Fase 12.
 8. A Sucata aparece nos resultados, mas não é guardada nem serve para nada até a Fase 9.
-9. A corrida é só do modo com motor. **Trocar de modo** entra com o Scrap Cart, na Fase 6.
+9. Cada partida é de um modo só: o de quem está há mais tempo na fila. Quem escolheu o outro espera a próxima.
 10. A pista é toda de terra firme: um barco sem rodas não corre nela.
+
+## Regras do modo sem motor que escolhi para poder testar
+
+1. Quem cruza a chegada na primeira tentativa **também faz a segunda**, para tentar um tempo melhor. O documento deixou isto em aberto.
+2. O carrinho volta **inteiro** na segunda tentativa. O documento diz "sem reconstrução do veículo", o que também pode querer dizer que ele volta quebrado.
+3. As tentativas são por rodada: a segunda começa quando todos terminaram a primeira.
+4. No plano, o carrinho que para por 5 segundos termina a tentativa, sem esperar os 30: sem motor, ele não anda mais. Na ladeira, valem os 30 segundos.
+5. Apertar **V** duas vezes encerra só aquela tentativa, e a distância dela vale.
+6. A distância é medida em linha reta, vista de cima, a partir da largada. Desviar para o lado não conta.
+7. Motores, hélices e propulsores saem da vaga quando a construção começa.
+8. Durante a corrida, ninguém pode treinar na descida.
+9. A Sucata é a mesma da corrida com motor.
+10. O documento cita **esteiras** entre as peças permitidas. Elas ainda não existem no catálogo.
 
 ## Fase 5
 
@@ -108,7 +122,7 @@ Carros e barcos estão prontos. Os aviões saíram na 1.8, porque era difícil d
 | Corrida em que um veículo anda, mas nunca chega | Fase 5 (há uma regra provisória) |
 | Corrida que nunca termina | Fase 5 (a mesma regra provisória) |
 | Tempo para remover jogador AFK | Fase 5 |
-| Segunda tentativa do Scrap Cart depois de cruzar a chegada na primeira | Fase 6 |
+| Segunda tentativa do Scrap Cart depois de cruzar a chegada na primeira | Fase 6 (há uma regra provisória) |
 | Preços e recompensas | Fase 9 |
 | Sucata por duplicata, por categoria e raridade | Fase 9 |
 | Se os pacotes de moedas incluem Sucata | Fase 10 |

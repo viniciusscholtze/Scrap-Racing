@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local MatchConfig = require(ReplicatedStorage.Shared.Config.MatchConfig)
+local CartTrack = require(ReplicatedStorage.Shared.Race.CartTrack)
 local RaceTrack = require(ReplicatedStorage.Shared.Race.RaceTrack)
 local Texts = require(ReplicatedStorage.Shared.Config.Texts)
 local ClientNet = require(script.Parent.Parent.Net.ClientNet)
@@ -26,6 +27,7 @@ local board: Instance
 local ui: MatchUI.MatchUI
 local isBusy = false
 local lastCount = 0
+local resultsMode: string? = nil
 
 local function clock(seconds: number): string
 	local whole = math.max(0, math.ceil(seconds))
@@ -59,16 +61,20 @@ local function remaining(): number
 	return if endsAt then endsAt - workspace:GetServerTimeNow() else 0
 end
 
+local function modeName(): string
+	return translate(if board:GetAttribute("Mode") == "ScrapCart" then "match.modeCart" else "match.modeRace")
+end
+
 local function describe(): string
 	local phase, role = board:GetAttribute("Phase"), get("MatchRole")
 	local count = board:GetAttribute("PlayerCount") or 0
 	if role ~= "Playing" then
-		if role == "Queued" and phase == "Waiting" then
-			return fill("match.waiting", clock(remaining()), count, MatchConfig.MaxPlayers)
+		if role == "Queued" and phase == "Waiting" and get("MatchMode") == board:GetAttribute("Mode") then
+			return fill("match.waiting", modeName(), clock(remaining()), count, MatchConfig.MaxPlayers)
 		elseif role == "Queued" then
 			return translate("match.nextOne")
 		elseif phase == "Waiting" then
-			return fill("match.open", clock(remaining()), count)
+			return fill("match.open", modeName(), clock(remaining()), count)
 		elseif phase == "Building" or phase == "Countdown" or phase == "Racing" then
 			return translate("match.running")
 		end
@@ -77,6 +83,18 @@ local function describe(): string
 		return fill("match.building", clock(remaining()), count)
 	elseif phase == "Countdown" then
 		return translate("match.lineUp")
+	elseif get("RaceStatus") == "Racing" and get("MatchMode") == "ScrapCart" then
+		local run, best = (get("RaceDistance") :: number?) or 0, (get("RaceBest") :: number?) or 0
+		return fill(
+			"match.cart",
+			board:GetAttribute("Attempt"),
+			board:GetAttribute("Attempts"),
+			get("RacePlace") or 1,
+			board:GetAttribute("RacerCount") or 1,
+			meters(run),
+			meters(CartTrack.RaceLength),
+			meters(math.max(run, best))
+		)
 	elseif get("RaceStatus") == "Racing" then
 		local startedAt = (board:GetAttribute("StartedAt") :: number?) or workspace:GetServerTimeNow()
 		local left = math.max(0, RaceTrack.RaceLength - ((get("RaceDistance") :: number?) or 0))
@@ -88,7 +106,8 @@ local function describe(): string
 			raceTime(math.max(0, workspace:GetServerTimeNow() - startedAt))
 		)
 	end
-	return translate("match.watching")
+	local isLast = board:GetAttribute("Attempt") == board:GetAttribute("Attempts")
+	return translate(if isLast then "match.watching" else "match.nextAttempt")
 end
 
 local function refresh()
@@ -114,12 +133,12 @@ local function refresh()
 	end
 end
 
-local function request(name: string): boolean
+local function request(name: string, ...: any): boolean
 	if isBusy then
 		return false
 	end
 	isBusy = true
-	local ok, reason = ClientNet.request(name)
+	local ok, reason = ClientNet.request(name, ...)
 	isBusy = false
 	if not ok then
 		ui:announce(translate(`error.{reason}`), false)
@@ -134,6 +153,8 @@ local function onStatusChanged()
 	local status = get("RaceStatus")
 	if status == "Finished" then
 		ui:announce(fill("match.finished", get("RacePlace") or 1), true)
+	elseif status == "Out" and get("RaceReason") == "Stopped" then
+		ui:announce(fill("match.stopped", meters(get("RaceDistance") or 0)), true)
 	elseif status == "Out" then
 		ui:announce(`{translate("match.out")}\n{translate(`out.{get("RaceReason")}`)}`, false)
 	end
@@ -161,6 +182,7 @@ local function showResults()
 	end
 	-- Quem não correu não precisa ver.
 	if wasThere then
+		resultsMode = board:GetAttribute("Mode") :: string?
 		ui:showResults({
 			Place = "",
 			Name = translate("column.name"),
@@ -182,7 +204,9 @@ local function onPhaseChanged()
 	end
 	if get("MatchRole") == "Playing" then
 		if phase == "Building" then
-			ui:announce(translate("match.startBuilding"), true)
+			ui:announce(translate(if get("MatchMode") == "ScrapCart" then "match.startCart" else "match.startBuilding"), true)
+		elseif phase == "Countdown" and board:GetAttribute("Mode") == "ScrapCart" then
+			ui:announce(fill("match.attempt", board:GetAttribute("Attempt"), board:GetAttribute("Attempts")), true)
 		elseif phase == "Racing" and get("RaceStatus") == "Racing" then
 			ui:announce(translate("match.go"), true)
 		end
@@ -196,11 +220,15 @@ function MatchController.start()
 		main = function()
 			request(if get("MatchRole") == nil then "JoinMatch" else "LeaveMatch")
 		end,
+		cart = function()
+			request("JoinMatch", "ScrapCart")
+		end,
 		skip = function()
 			request("SkipPhase")
 		end,
 		again = function()
-			if get("MatchRole") ~= nil or request("JoinMatch") then
+			-- Repete o modo que acabou de jogar.
+			if get("MatchRole") ~= nil or request("JoinMatch", resultsMode) then
 				ui:hideResults()
 			end
 		end,

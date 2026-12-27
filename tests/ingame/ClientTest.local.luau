@@ -285,6 +285,21 @@ require(script.Parent.RaceTest).run({
 })
 
 reset()
+require(script.Parent.CartTest).run({
+	Test = test,
+	WaitUntil = waitUntil,
+	Request = request,
+	Refused = refused,
+	Lines = lines,
+	Plot = plot,
+	Vehicle = function(): any
+		return waitUntil("veículo", 5, function()
+			return workspace.TestVehicles:FindFirstChild(`Vehicle_{player.UserId}`)
+		end)
+	end,
+})
+
+reset()
 test("o limite de peças é aplicado", function()
 	-- Uma fila de 10 bolas, copiada em blocos até encher.
 	local row = {}

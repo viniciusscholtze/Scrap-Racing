@@ -37,7 +37,7 @@ local function startTest(player: Player, place: Place?): (boolean, any)
 	local chosen: Place = place or "Land"
 	return VehicleService.launch(player, chosen, function(plotX, lowest)
 		return startPoint(chosen, plotX, lowest)
-	end, false)
+	end, { IsHeld = false, IsUnpowered = chosen == "Hill" })
 end
 
 local function stopTest(player: Player): (boolean, any)

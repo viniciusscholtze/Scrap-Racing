@@ -13,7 +13,8 @@ local RaceTrackBuilder = {}
 local WALL = 4
 local LINE_EVERY = 250
 local CHECKER = 10
-local WHITE, BLACK = Color3.fromRGB(240, 240, 240), Color3.fromRGB(25, 25, 25)
+local ARCH_HEIGHT = 34
+local WHITE = Color3.fromRGB(240, 240, 240)
 local START, FINISH = Color3.fromRGB(90, 220, 110), Color3.fromRGB(255, 170, 40)
 local COLORS: { [string]: Color3 } = {
 	Asphalt = Color3.fromRGB(72, 75, 80),
@@ -24,19 +25,6 @@ local COLORS: { [string]: Color3 } = {
 
 local function at(distance: number): CFrame
 	return CFrame.new(0, RaceTrack.SurfaceY, 0) * RaceTrack.Path:frameAt(distance)
-end
-
--- Pórtico sobre a pista: dois postes e uma viga colorida.
-local function buildArch(name: string, distance: number, color: Color3, parent: Instance)
-	local track = MatchConfig.Track
-	local frame = at(distance)
-	local height = 34
-	for _, side in { -1, 1 } do
-		local offset = CFrame.new(side * (track.Width / 2 + WALL / 2), height / 2, 0)
-		WorldParts.block(name, Vector3.new(WALL + 2, height, 6), frame * offset, color, Enum.Material.Metal, parent)
-	end
-	local beam = CFrame.new(0, height, 0)
-	WorldParts.block(name, Vector3.new(track.Width + WALL * 2, 6, 6), frame * beam, color, Enum.Material.Neon, parent)
 end
 
 local function buildSection(index: number, parent: Instance)
@@ -90,20 +78,9 @@ function RaceTrackBuilder.build()
 		WorldParts.paint("Line", Vector3.new(track.Width, 0.1, 1.5), at(distance), WHITE, folder)
 	end
 	WorldParts.paint("StartLine", Vector3.new(track.Width, 0.12, 3), at(track.StartLine), START, folder)
-	buildArch("StartArch", track.StartLine, START, folder)
-	buildArch("FinishArch", RaceTrack.Finish, FINISH, folder)
-	local columns = track.Width // CHECKER
-	for column = 1, columns do
-		for row = 0, 1 do
-			WorldParts.paint(
-				"FinishLine",
-				Vector3.new(CHECKER, 0.12, CHECKER),
-				at(RaceTrack.Finish) * CFrame.new((column - (columns + 1) / 2) * CHECKER, 0, -(row + 0.5) * CHECKER),
-				if (column + row) % 2 == 0 then WHITE else BLACK,
-				folder
-			)
-		end
-	end
+	WorldParts.arch("StartArch", track.Width, ARCH_HEIGHT, at(track.StartLine), START, folder)
+	WorldParts.arch("FinishArch", track.Width, ARCH_HEIGHT, at(RaceTrack.Finish), FINISH, folder)
+	WorldParts.checkers("FinishLine", track.Width, CHECKER, at(RaceTrack.Finish), folder)
 	for _, barrier in track.Barriers do
 		WorldParts.block(
 			"TrackBarrier",

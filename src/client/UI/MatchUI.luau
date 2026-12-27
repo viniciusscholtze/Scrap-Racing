@@ -10,14 +10,16 @@ local OWN_ROW = Color3.fromRGB(120, 78, 30)
 local TEXT = Color3.fromRGB(240, 240, 240)
 local GOOD = Color3.fromRGB(60, 150, 80)
 local BAD = Color3.fromRGB(190, 60, 50)
+local CART = Color3.fromRGB(45, 115, 175)
 local NEUTRAL = Color3.fromRGB(58, 62, 70)
 local BIG_SECONDS = 3
 
 -- Uma linha dos resultados, já com os textos prontos.
 export type Row = { Place: string, Name: string, Detail: string, Distance: string, Time: string, Reward: string, IsOwn: boolean }
-export type Actions = { main: () -> (), skip: () -> (), again: () -> (), close: () -> () }
+export type Actions = { main: () -> (), cart: () -> (), skip: () -> (), again: () -> (), close: () -> () }
 type Data = {
 	mainButton: TextButton,
+	cartButton: TextButton,
 	skipButton: TextButton,
 	info: TextLabel,
 	big: TextLabel,
@@ -86,8 +88,10 @@ function MatchUI.new(translate: (string) -> string, actions: Actions): MatchUI
 	local mainButton = button("main", "", GOOD, screen, actions.main)
 	mainButton.Position = UDim2.new(0, 8, 0, 60)
 	mainButton.Size = UDim2.new(0, 150, 0, 44)
+	local cartButton = button("cart", translate("match.joinCart"), CART, screen, actions.cart)
+	cartButton.Position = UDim2.new(0, 8, 0, 110)
+	cartButton.Size = UDim2.new(0, 150, 0, 44)
 	local info = label("Info", 14, screen)
-	info.Position = UDim2.new(0, 8, 0, 112)
 	info.Size = UDim2.new(0, 200, 0, 0)
 	info.AutomaticSize = Enum.AutomaticSize.Y
 	info.BackgroundColor3 = BACKGROUND
@@ -153,6 +157,7 @@ function MatchUI.new(translate: (string) -> string, actions: Actions): MatchUI
 
 	return setmetatable({
 		mainButton = mainButton,
+		cartButton = cartButton,
 		skipButton = skipButton,
 		info = info,
 		big = big,
@@ -167,6 +172,9 @@ function MatchUI.render(self: MatchUI, mainText: string?, isLeaving: boolean, ca
 	self.mainButton.Visible = mainText ~= nil
 	self.mainButton.Text = mainText or ""
 	self.mainButton.BackgroundColor3 = if isLeaving then BAD else GOOD
+	-- Os dois modos só aparecem para quem ainda não escolheu.
+	self.cartButton.Visible = not isLeaving
+	self.info.Position = UDim2.new(0, 8, 0, if isLeaving then 112 else 162)
 	self.skipButton.Visible = canSkip
 	self.info.Visible = info ~= ""
 	self.info.Text = info

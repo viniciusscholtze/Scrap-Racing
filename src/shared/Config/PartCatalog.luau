@@ -216,6 +216,11 @@ function PartCatalog.section(item: Entry): string?
 	return if item.Light then "Lights" else "Body"
 end
 
+-- O que não vale no modo sem motor.
+function PartCatalog.isPropulsion(item: Entry): boolean
+	return item.Motor ~= nil or item.Thrust ~= nil
+end
+
 function PartCatalog.get(id: string): Entry?
 	return byId[id]
 end
