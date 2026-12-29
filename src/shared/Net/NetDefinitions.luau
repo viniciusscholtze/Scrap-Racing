@@ -24,7 +24,7 @@ local function optionalBoolean(value: any): boolean
 end
 
 local function optionalPlace(value: any): boolean
-	return value == nil or value == "Land" or value == "Water" or value == "Hill"
+	return value == nil or value == "Land" or value == "Water" or value == "Hill" or value == "Scrapyard"
 end
 
 local function optionalMode(value: any): boolean
@@ -81,7 +81,7 @@ local NetDefinitions: { [string]: Definition } = {
 	-- Sem lista, une tudo ao banco. Com lista, une e agrupa só essas peças.
 	UnifyPieces = { Args = { optionalIdList }, Rate = 2, Burst = 4 },
 	SeparatePieces = { Args = { idList }, Rate = 10, Burst = 15 },
-	-- Onde testar: na rampa (padrão), no lago ou na descida.
+	-- Onde testar: na rampa (padrão), no lago, na descida ou no ferro-velho.
 	StartTest = { Args = { optionalPlace }, Rate = 1, Burst = 3 },
 	StopTest = { Args = {}, Rate = 1, Burst = 3 },
 	-- Carros salvos. Salvar guarda a construção que está no servidor; por isso não leva nada.

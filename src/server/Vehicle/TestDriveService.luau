@@ -1,11 +1,12 @@
--- Teste do veículo: solta uma cópia da construção na rampa, no lago ou na descida.
+-- Teste do veículo: solta uma cópia da construção na rampa, no lago, na descida ou no ferro-velho.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local BuildConfig = require(ReplicatedStorage.Shared.Config.BuildConfig)
 local ServerNet = require(script.Parent.Parent.Net.ServerNet)
+local ScrapyardBuilder = require(script.Parent.Parent.World.ScrapyardBuilder)
 local VehicleService = require(script.Parent.VehicleService)
 
-type Place = "Land" | "Water" | "Hill"
+type Place = "Land" | "Water" | "Hill" | "Scrapyard"
 
 local TestDriveService = {}
 
@@ -21,6 +22,9 @@ local function startPoint(place: Place, plotX: number, lowest: number): CFrame
 	if place == "Hill" then
 		local hill = BuildConfig.TestHill
 		return CFrame.new(plotX, 0, 0) * hillTop * CFrame.new(0, hill.SpawnClearance - lowest, -hill.SpawnDistance)
+	end
+	if place == "Scrapyard" then
+		return ScrapyardBuilder.startPoint(plotX, lowest)
 	end
 	local ramp = BuildConfig.TestRamp
 	return CFrame.new(plotX, 0, 0) * rampTop * CFrame.new(0, ramp.SpawnClearance - lowest, -ramp.SpawnDistance)

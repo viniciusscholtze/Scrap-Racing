@@ -12,6 +12,7 @@ BuildConfig.Limits = {
 	MaxConnections = 120,
 	MaxMotors = 4,
 	MaxLights = 8,
+	MaxExplosives = 6, -- cilindros, barris de combustível e fogos; motores não contam
 }
 
 -- PROVISÓRIO: quantas ações dá para desfazer.

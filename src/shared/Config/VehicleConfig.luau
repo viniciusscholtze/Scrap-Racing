@@ -54,6 +54,31 @@ VehicleConfig.Damage = {
 	Window = 0.1,
 	-- Aderência que resta a uma roda quase destruída.
 	MinGrip = 0.4,
+	-- Uma batida acima de ShakeImpact sacode o veículo inteiro: longe dela, as peças também sofrem, na
+	-- fração Shake do dano. É o que faz as peças fracas voarem.
+	ShakeImpact = 80,
+	Shake = 0.3,
 }
+
+-- Explosões. A força de cada peça fica no catálogo (PartCatalog).
+VehicleConfig.Blast = {
+	-- Com esta fração de vida ou menos, a peça que explode pega fogo.
+	IgniteHealth = 0.55,
+	-- Em uma reação em cadeia, cada explosão espera este tempo, sorteado, para não estourar tudo junto.
+	ChainMin = 0.15,
+	ChainMax = 0.45,
+	-- Velocidade que a explosão dá por ponto de força, e até quantas vezes o raio dela o empurrão alcança.
+	PushPerPower = 0.55,
+	PushReach = 1.5,
+	Lift = 0.7, -- quanto o empurrão puxa para cima
+	-- Depois da explosão, o voo que ela causa não conta como batida.
+	GraceSeconds = 0.6,
+}
+
+-- O piloto que perde o banco voa e fica mole por este tempo.
+VehicleConfig.Eject = { Seconds = 3.5, Up = 70, Spin = 9, MaxCarried = 120 }
+
+-- Faixas de impulso do ferro-velho: quanto aceleram por segundo.
+VehicleConfig.BoostAcceleration = 110
 
 return VehicleConfig

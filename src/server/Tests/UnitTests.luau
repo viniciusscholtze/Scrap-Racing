@@ -25,6 +25,8 @@ local WheelModel = require(ReplicatedStorage.Shared.Vehicle.WheelModel)
 local WaterModel = require(ReplicatedStorage.Shared.Vehicle.WaterModel)
 local Propulsion = require(script.Parent.Parent.Vehicle.Propulsion)
 local Drivetrain = require(script.Parent.Parent.Vehicle.Drivetrain)
+local BlastModel = require(ReplicatedStorage.Shared.Vehicle.BlastModel)
+local ReplayTimeline = require(ReplicatedStorage.Shared.Replay.ReplayTimeline)
 local ImpactModel = require(script.Parent.Parent.Vehicle.ImpactModel)
 local VehicleConfig = require(ReplicatedStorage.Shared.Config.VehicleConfig)
 local MatchConfig = require(ReplicatedStorage.Shared.Config.MatchConfig)
@@ -157,7 +159,7 @@ local tests: { [string]: () -> () } = {
 			local status = state:status()
 			equal(status.Loose, 0)
 			equal(status.Wheels, 4)
-			assert((status.Motors > 0) == (ready.Id == "ready1") and not status.Overloaded, "motor errado ou peso demais")
+			assert((status.Motors > 0) == (ready.Id ~= "ready2") and not status.Overloaded, "motor errado ou peso demais")
 			near(state:lowestPoint(), 0)
 			for idA, a in state.pieces do
 				for idB, b in state.pieces do
@@ -306,8 +308,8 @@ local tests: { [string]: () -> () } = {
 	end,
 	["duplicar respeita todos os limites sem copiar pela metade"] = function()
 		local cases: { [string]: BuildState.Limits } = {
-			PieceLimit = { MaxPieces = 5, MaxMass = 9999, MaxConnections = 99, MaxMotors = 9, MaxLights = 9 },
-			ConnectionLimit = { MaxPieces = 99, MaxMass = 9999, MaxConnections = 3, MaxMotors = 9, MaxLights = 9 },
+			PieceLimit = { MaxPieces = 5, MaxMass = 9999, MaxConnections = 99, MaxMotors = 9, MaxLights = 9, MaxExplosives = 9 },
+			ConnectionLimit = { MaxPieces = 99, MaxMass = 9999, MaxConnections = 3, MaxMotors = 9, MaxLights = 9, MaxExplosives = 9 },
 		}
 		for expected, limits in cases do
 			local state, a, b, wheel = sampleBuild(limits)
@@ -316,7 +318,7 @@ local tests: { [string]: () -> () } = {
 			equal(state.connectionCount, 2)
 		end
 		local state, a, b = sampleBuild()
-		state.limits = { MaxPieces = 99, MaxMass = state.mass + 1, MaxConnections = 99, MaxMotors = 9, MaxLights = 9 }
+		state.limits = { MaxPieces = 99, MaxMass = state.mass + 1, MaxConnections = 99, MaxMotors = 9, MaxLights = 9, MaxExplosives = 9 }
 		equal(select(2, state:duplicatePieces({ a, b }, CFrame.new(0, 0, 8))), "MassLimit")
 		equal(select(2, sampleBuild():duplicatePieces({ "p1" }, CFrame.new(0, 0, 50))), "OutOfBounds")
 	end,
@@ -375,14 +377,14 @@ local tests: { [string]: () -> () } = {
 		assert(not check(table.create(BuildConfig.Limits.MaxPieces + 1, "p1")))
 	end,
 	["cada limite tem o seu aviso"] = function()
-		local state = BuildState.new({ MaxPieces = 2, MaxMass = 100, MaxConnections = 0, MaxMotors = 0, MaxLights = 9 })
+		local state = BuildState.new({ MaxPieces = 2, MaxMass = 100, MaxConnections = 0, MaxMotors = 0, MaxLights = 9, MaxExplosives = 9 })
 		equal(select(2, state:addPiece("Fridge", CFrame.new(0, 3, 0))), "MassLimit")
 		local a = assert(state:addPiece("Crate", CFrame.new(0, 1.5, 0)))
 		equal(select(2, state:addPiece("Crate", CFrame.new(100, 1.5, 0))), "OutOfBounds")
 		local b = assert(state:addPiece("Crate", CFrame.new(3, 1.5, 0)))
 		equal(select(2, state:connect(a.Id, b.Id)), "ConnectionLimit")
 		equal(select(2, state:addPiece("BeachBall", CFrame.new(0, 5, 0))), "PieceLimit")
-		local noMotors = BuildState.new({ MaxPieces = 9, MaxMass = 999, MaxConnections = 9, MaxMotors = 1, MaxLights = 9 })
+		local noMotors = BuildState.new({ MaxPieces = 9, MaxMass = 999, MaxConnections = 9, MaxMotors = 1, MaxLights = 9, MaxExplosives = 9 })
 		local motor = assert(noMotors:addPiece("WasherMotor", CFrame.new(0, 1, 0)))
 		equal(select(2, noMotors:addPiece("WasherMotor", CFrame.new(5, 1, 0))), "MotorLimit")
 		equal(select(2, noMotors:duplicatePieces({ motor.Id }, CFrame.new(5, 0, 0))), "MotorLimit")
@@ -458,6 +460,53 @@ local tests: { [string]: () -> () } = {
 		end))
 		near(crash.Z, 85)
 	end,
+	["explosão: dano e empurrão caem com a distância"] = function()
+		local blast: PartCatalog.Blast = { Radius = 20, Power = 100, Fuse = 1 }
+		local function body(x: number): BlastModel.Body
+			return { CFrame = CFrame.new(x, 0, 0), Size = CUBE }
+		end
+		near(BlastModel.damage(Vector3.zero, body(0), blast), 100)
+		near(BlastModel.damage(Vector3.zero, body(11), blast), 50) -- a face fica a 10
+		equal(BlastModel.damage(Vector3.zero, body(22), blast), 0)
+		local close, far = BlastModel.push(Vector3.zero, body(5), blast), BlastModel.push(Vector3.zero, body(25), blast)
+		assert(close.X > 0 and close.Y > 0 and close.Magnitude > far.Magnitude and far.Magnitude > 0)
+		equal(BlastModel.push(Vector3.zero, body(40), blast), Vector3.zero)
+	end,
+	["batida forte sacode até as peças de longe, e o voo da explosão não é batida"] = function()
+		local bodies = {
+			front = { CFrame = CFrame.new(0, 0, -3), Size = CUBE },
+			back = { CFrame = CFrame.new(0, 0, 9), Size = CUBE },
+		}
+		local damage = ImpactModel.damage(bodies, Vector3.new(0, 0, 130))
+		near(damage.back, damage.front * VehicleConfig.Damage.Shake)
+		local detector = ImpactModel.newDetector(196.2)
+		detector:ignore(1)
+		for tick = 1, 120 do
+			local time = tick / 60
+			local change = detector:sample(time, Vector3.new(0, 0, if time > 0.5 then 90 else 1))
+			assert(change == nil, "contou como batida")
+		end
+	end,
+	["explosivos têm limite próprio, e motor não conta"] = function()
+		local state = BuildState.new({ MaxPieces = 9, MaxMass = 9999, MaxConnections = 9, MaxMotors = 9, MaxLights = 9, MaxExplosives = 1 })
+		assert(state:addPiece("CarEngine", CFrame.new(0, 2, 0)))
+		assert(state:addPiece("FuelBarrel", CFrame.new(6, 2, 0)))
+		equal(select(2, state:addPiece("GasCylinder", CFrame.new(-6, 3, 0))), "ExplosiveLimit")
+		for _, entry in PartCatalog.List do
+			assert(not entry.Motor or entry.Blast, `motor que não explode: {entry.Id}`)
+		end
+	end,
+	["replay: começa antes da batida, desacelera nela e termina"] = function()
+		equal((ReplayTimeline.at(0) :: any).Time, -ReplayTimeline.Before)
+		local total = ReplayTimeline.duration()
+		assert(total > 10 and total < 40, `dura {total} s`)
+		equal(ReplayTimeline.at(total + 0.01), nil)
+		for step = 0, 200 do
+			local moment = assert(ReplayTimeline.at(total * step / 201))
+			assert(moment.Time >= -ReplayTimeline.Before and moment.Time <= ReplayTimeline.After)
+			assert(math.abs(moment.Time) > 0.2 or moment.Speed < 0.5, "batida em velocidade normal")
+		end
+	end,
 	["quem bate primeiro sofre mais, e peça longe não sofre"] = function()
 		local bodies = {
 			front = { CFrame = CFrame.new(0, 0, -3), Size = CUBE },
@@ -528,7 +577,7 @@ local tests: { [string]: () -> () } = {
 		equal(again.Joined + again.Moved, 0)
 	end,
 	["as conexões indispensáveis vêm antes das de reforço"] = function()
-		local state = BuildState.new({ MaxPieces = 99, MaxMass = 9999, MaxConnections = 4, MaxMotors = 9, MaxLights = 9 })
+		local state = BuildState.new({ MaxPieces = 99, MaxMass = 9999, MaxConnections = 4, MaxMotors = 9, MaxLights = 9, MaxExplosives = 9 })
 		local ids = {}
 		for _, position in { Vector3.new(0, 2, 0), Vector3.new(3, 2, 0), Vector3.new(0, 2, 3), Vector3.new(3, 2, 3) } do
 			table.insert(ids, assert(state:addPiece("Crate", CFrame.new(position))).Id)
@@ -648,7 +697,7 @@ local tests: { [string]: () -> () } = {
 		near(math.deg(yaw), 45)
 	end,
 	["limite de luzes, e o farol aponta para a frente"] = function()
-		local state = BuildState.new({ MaxPieces = 9, MaxMass = 999, MaxConnections = 9, MaxMotors = 1, MaxLights = 1 })
+		local state = BuildState.new({ MaxPieces = 9, MaxMass = 999, MaxConnections = 9, MaxMotors = 1, MaxLights = 1, MaxExplosives = 9 })
 		local lamp = assert(state:addPiece("Headlight", CFrame.new(0, 2, 0)))
 		equal(assert(lamp.Entry.Light).Face, "Front")
 		equal(select(2, state:addPiece("TailLight", CFrame.new(5, 2, 0))), "LightLimit")

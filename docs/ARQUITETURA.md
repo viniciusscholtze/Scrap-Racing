@@ -42,15 +42,19 @@ O fim do nome do arquivo define o tipo do script, pela regra da Sincronização 
 | `Shared/Config/PartCatalog` | Lista de peças e atributos |
 | `Shared/Config/VehicleConfig` | Valores de direção, freio e dano |
 | `Shared/Config/MatchConfig` | Tempos, regras de eliminação, recompensas e pista de teste |
+| `Shared/Config/ScrapyardConfig` | Medidas e perigos do ferro-velho |
 | `Shared/Config/Texts` | Textos em português e inglês |
 | `Shared/Config/Version` | Versão atual e histórico |
 | `Shared/Net/NetDefinitions` | Pedidos que o cliente pode fazer, com formato e frequência |
+| `Shared/Net/EffectTypes` | O que o servidor conta sobre explosões, batidas e pilotos ejetados |
 | `Shared/Build/BuildGeometry` | Contas: está na vaga? as peças se encostam? |
 | `Shared/Build/Placement` | Onde ficam as peças da mão a partir do ponto apontado |
 | `Shared/Build/Turning` | Contas de girar a peça arrastando o mouse |
 | `Shared/Build/ConnectionGraph` | Quais peças estão ligadas entre si |
 | `Shared/Build/PieceShapes` | A aparência de cada peça, como lista de formas simples |
 | `Shared/Build/PieceFactory` | Cria a peça física a partir do catálogo |
+| `Shared/Vehicle/BlastModel` | Dano e empurrão de uma explosão, pela distância |
+| `Shared/Replay/ReplayTimeline` | O roteiro do replay: câmera e velocidade em cada instante |
 | `Shared/Vehicle/DriveModel` | Transforma teclas em acelerador, freio e volante |
 | `Shared/Vehicle/WaterModel` | Força da água em cada canto de uma peça |
 | `Shared/Vehicle/WheelModel` | Aderência da roda conforme o chão e o peso |
@@ -61,9 +65,12 @@ O fim do nome do arquivo define o tipo do script, pela regra da Sincronização 
 | `Shared/Util/RateLimiter` | Limita ações por segundo |
 | `Server/Main` | Liga os serviços |
 | `Server/Net/ServerNet` | Recebe e confere todo pedido |
+| `Server/Net/EffectNet` | Avisa os aparelhos do que explodiu ou quebrou |
 | `Server/World/WorkshopBuilder` | Monta a oficina, a rampa, o lago, a descida e o campo provisórios |
 | `Server/World/RaceTrackBuilder` | Monta a pista de corrida provisória |
 | `Server/World/CartTrackBuilder` | Marca a chegada do modo sem motor |
+| `Server/World/ScrapyardBuilder` | Monta o ferro-velho, com martelos e prensas |
+| `Server/World/PropService` | Barris que explodem e pilhas que desabam, e que voltam depois |
 | `Server/World/WorldParts` | Cria os blocos, pórticos e faixas dos cenários |
 | `Server/Match/MatchService` | Conduz a partida: fila, construção, corrida e resultados |
 | `Server/Match/MatchModes` | O que muda entre a corrida e o modo sem motor |
@@ -82,9 +89,10 @@ O fim do nome do arquivo define o tipo do script, pela regra da Sincronização 
 | `Server/Vehicle/Drivetrain` | Quanto cada roda recebe de força e freio, e quais viram |
 | `Server/Vehicle/Propulsion` | Quanto cada hélice e propulsor empurra |
 | `Server/Vehicle/ImpactModel` | Percebe batidas e calcula o dano de cada peça |
-| `Server/Vehicle/DamageService` | Aplica o dano: escurecer, enfraquecer, soltar, sumir |
+| `Server/Vehicle/DamageService` | Aplica o dano: escurecer, enfraquecer, soltar, sumir, pegar fogo e explodir |
+| `Server/Vehicle/Ragdoll` | Deixa mole o piloto ejetado |
 | `Server/Vehicle/VehicleService` | O veículo de cada jogador no mundo, no teste ou na corrida |
-| `Server/Vehicle/TestDriveService` | Inicia e encerra o teste na rampa, no lago ou na descida |
+| `Server/Vehicle/TestDriveService` | Inicia e encerra o teste na rampa, no lago, na descida ou no ferro-velho |
 | `Server/Tests/UnitTests` | Testes automáticos |
 | `Client/Main` | Liga o cliente |
 | `Client/Character/ArrowMovement` | Faz as setas andarem, em vez de girar a câmera |
@@ -103,6 +111,14 @@ O fim do nome do arquivo define o tipo do script, pela regra da Sincronização 
 | `Client/Vehicle/WheelGrip` | Ajusta a aderência das rodas ao chão |
 | `Client/Vehicle/WaterForces` | Aplica a flutuação e a resistência da água |
 | `Client/Vehicle/ChaseCamera` | Faz a câmera acompanhar as curvas |
+| `Client/Effects/EffectsController` | Mostra a destruição e empurra o próprio veículo e o próprio personagem |
+| `Client/Effects/BlastVisuals` | Explosões, faíscas e cacos |
+| `Client/Effects/CameraShake` | Tremor da tela |
+| `Client/Effects/Sounds` | Efeitos sonoros |
+| `Client/Replay/Recorder` | Grava sempre os últimos segundos em volta do veículo |
+| `Client/Replay/ReplayController` | Mostra o replay com cópias, em câmera lenta |
+| `Client/UI/CrashUI` | A frase engraçada quando algo quebra |
+| `Client/UI/ReplayUI` | Botão de ver o replay |
 | `Client/UI/DriveUI` | Velocímetro, estado do veículo e pedais no toque |
 | `Client/Match/MatchController` | Lê a situação da partida e pede para entrar, sair e repetir |
 | `Client/UI/MatchUI` | Botão de jogar, situação, contagem e resultados |
@@ -121,6 +137,10 @@ O fim do nome do arquivo define o tipo do script, pela regra da Sincronização 
 O cliente nunca cria nem altera peças de verdade. A prévia é só um desenho local.
 
 ## Escolhas técnicas
+
+- **O servidor decide o dano; o aparelho do piloto dá o empurrão.** É ele que simula o carro, então só ele consegue jogá-lo longe. Quem ignorar o empurrão não evita o dano.
+- **O replay é um teatro.** O Roblox não deixa voltar nem desacelerar o jogo de verdade. O aparelho grava as posições 30 vezes por segundo e as repete com cópias, enquanto o jogo segue escondido.
+- **O clipe do replay não passa por BindableEvent.** Ele copia as tabelas e troca cada peça usada como chave pelo nome dela.
 
 - **Peças ancoradas durante a construção.** Não há física na oficina, o que poupa o servidor com 12 jogadores construindo. A física só liga na cópia que vai para a rampa.
 - **Posições relativas à vaga.** O mesmo projeto funciona em qualquer vaga e já fica no formato que a garagem vai salvar.

@@ -52,6 +52,30 @@ local ReadyCars: { ReadyCar } = {
 			},
 		},
 	},
+	{
+		Id = "ready3",
+		NameKey = "car.ready3",
+		Project = {
+			Pieces = {
+				piece("DriverSeat", 0, 2.75, 0.75),
+				piece("MetalBeam", -1.5, 1.75, 0),
+				piece("MetalBeam", 1.5, 1.75, 0),
+				piece("CarEngine", 0, 3.25, -2.75),
+				piece("Hood", 0, 4.55, -2.5),
+				piece("CarDoor", -1.8, 3.75, 1.5),
+				piece("CarDoor", 1.8, 3.75, 1.5),
+				piece("Bumper", 0, 1.75, -4.5),
+				piece("Bumper", 0, 1.75, 4.5),
+				piece("FuelBarrel", 0, 3.75, 3.3),
+				piece("FireworkBox", 0, 6, 3.3),
+				piece("FireworkBox", 0, 5.6, -2.5),
+				piece("CarWheel", -2.5, 1.5, -2.4),
+				piece("CarWheel", 2.5, 1.5, -2.4),
+				piece("CarWheel", -2.5, 1.5, 2.4),
+				piece("CarWheel", 2.5, 1.5, 2.4),
+			},
+		},
+	},
 }
 
 return ReadyCars

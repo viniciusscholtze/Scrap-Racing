@@ -25,6 +25,14 @@ Nada aqui é decisão aprovada. Quando você decidir, o valor vai para a configu
 | Limite de conexões | 120 | `BuildConfig.Limits.MaxConnections` |
 | Limite de motores | 4 | `BuildConfig.Limits.MaxMotors` |
 | Resistência da água e direção das hélices | ver arquivo | `VehicleConfig.Water` e `VehicleConfig.Thrust` |
+| Explosões: alcance, força e tempo de fogo de cada peça | ver arquivo | `BLASTS`, em `PartCatalog` |
+| Explosão: empurrão e reação em cadeia | ver arquivo | `VehicleConfig.Blast` |
+| Limite de explosivos, sem contar motores e propulsores | 6 | `BuildConfig.Limits.MaxExplosives` |
+| Batida acima de 80 studs/s sacode o veículo inteiro: longe dela, as peças sofrem 30% do dano | ver arquivo | `VehicleConfig.Damage` |
+| Piloto ejetado: fica mole por 3,5 s | ver arquivo | `VehicleConfig.Eject` |
+| Ferro-velho: impulso, rampas, pilhas, barris, martelos e prensas | ver arquivo | `ScrapyardConfig` |
+| Barris na pista de corrida: 7 trios | ver arquivo | `MatchConfig.Track.Barrels` |
+| Replay: 2,5 s antes e 3 s depois da batida, em três câmeras | ver arquivo | `ReplayTimeline` |
 | Limite de luzes | 8 | `BuildConfig.Limits.MaxLights` |
 | Giro com o botão direito: para de 15 em 15 graus e fica reto a menos de 20 | ver arquivo | `BuildConfig.DragTurn` |
 | Lago de teste | ver arquivo | `BuildConfig.TestLake` |
@@ -32,7 +40,7 @@ Nada aqui é decisão aprovada. Quando você decidir, o valor vai para a configu
 | Tamanho da vaga | 40 × 40, altura 30 (studs) | `BuildConfig.PlotSize` |
 | Distância que o UNIR TUDO alcança | 2 studs | `BuildConfig.UnifyReach` |
 | Espaço entre a carroceria e o chão | 1 stud | `BuildConfig.GroundClearance` |
-| 91 peças: peso, atrito, elasticidade, resistência e força dos motores | ver arquivo | `PartCatalog.List` |
+| 93 peças: peso, atrito, elasticidade, resistência e força dos motores | ver arquivo | `PartCatalog.List` |
 | Espaços para carros salvos: 5, como na seção 7.1 | 5 | `BuildConfig.MaxSavedCars` |
 | Rampa de teste: 60 graus, descendo 72 studs e ficando plana aos poucos no fim | ver arquivo | `BuildConfig.TestRamp` |
 | Ângulo do volante, força do freio, velocidade de ré | ver arquivo | `VehicleConfig.Drive` |
@@ -58,7 +66,7 @@ O documento mestre não define estes pontos. Funcionam assim por enquanto, até 
 2. Viram só as rodas da metade da frente, e o jogador não escolhe quais.
 3. Você decidiu que o Banco do motorista define se o veículo anda. Falta decidir: pode haver mais de um? Hoje pode, e vale o primeiro colocado.
 4. A câmera acompanha as curvas do veículo. O botão direito do mouse continua girando a visão.
-5. Peça danificada escurece e enfraquece, mas não muda de forma. Deformação e parafusos ainda não existem.
+5. Peça danificada escurece e enfraquece, mas não muda de forma. Deformação e parafusos ainda não existem. Peça destruída vira cacos, só de enfeite.
 6. A Cadeira velha virou enfeite: não dá mais para sentar nela.
 7. Peça nova ou movida se une a tudo em que encosta. Cada roda se prende a uma peça só.
 8. A primeira roda levanta o veículo do chão, e as outras ficam na altura dela. Dá para mudar com Subir e Descer.
@@ -104,6 +112,27 @@ O documento mestre não define estes pontos. Funcionam assim por enquanto, até 
 8. Durante a corrida, ninguém pode treinar na descida.
 9. A Sucata é a mesma da corrida com motor.
 10. O documento cita **esteiras** entre as peças permitidas. Elas ainda não existem no catálogo.
+
+## Regras de destruição que escolhi na 1.13
+
+1. Todo motor, até o elétrico, pega fogo quando perde quase metade da vida e explode 3 segundos depois.
+2. Quando o banco do motorista se solta, ele é destruído e o piloto é ejetado. Na corrida, isso elimina na hora; antes, o jogador ficava 30 segundos parado até ser eliminado.
+3. O piloto ejetado não morre.
+4. Uma explosão danifica também os carros dos outros jogadores.
+5. O replay só aparece para quem bateu, e nunca durante a corrida: só depois de terminar ou ser eliminado.
+6. As frases engraçadas são as que eu inventei, quatro para cada situação, em `Texts`.
+7. Os sons são os que vêm com o Roblox. Não há música nem som de motor ainda.
+
+## Fase 7
+
+Começou pela 1.13. O **ferro-velho** existe como lugar de teste livre, com perigos e explosões. Ainda faltam:
+
+- Corrida dentro dele, nos dois modos, com rotas alternativas e atalhos.
+- Evento principal de cada corrida, com aviso, e eventos raros (8.6).
+- Litoral e Região montanhosa.
+- Geração procedural, que muda os traçados e obstáculos a cada partida (8.5).
+
+As sugestões para deixar o jogo mais engraçado estão em [ESTUDO_DIVERSAO.md](ESTUDO_DIVERSAO.md).
 
 ## Fase 5
 

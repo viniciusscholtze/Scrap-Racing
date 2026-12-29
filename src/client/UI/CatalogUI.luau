@@ -25,6 +25,7 @@ local TURN_SPEED = 0.8 -- radianos por segundo
 local ICONS_PER_FRAME = 6 -- montar todos de uma vez travaria a tela na primeira abertura
 local NOTICE_SECONDS = 4
 local CONFIRM_SECONDS = 3 -- quanto tempo o segundo clique em apagar vale
+local READY_LAST = 1000 -- soma na ordem dos carros prontos, para ficarem depois dos do jogador
 local ICON_ANGLE = math.rad(-150) -- mostra a frente e um lado da peça
 
 local CatalogUI = {}
@@ -554,7 +555,8 @@ local function drawCars(self: CatalogUI)
 	table.clear(self.savedCells)
 	for index, car in self.cars.Cars do
 		local cell = button(car.Id, "", CELL, self.savedList)
-		cell.LayoutOrder = index
+		-- Os carros do jogador vêm primeiro; os prontos, no fim.
+		cell.LayoutOrder = if car.NameKey then index + READY_LAST else index
 		local view, camera = viewport(cell)
 		view.Position = UDim2.fromOffset(4, 4)
 		view.Size = UDim2.new(1, -8, 1, -34)

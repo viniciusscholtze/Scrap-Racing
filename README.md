@@ -12,6 +12,7 @@ Este projeto é desenvolvido com o uso de inteligência artificial. O código, o
 - [Arquitetura](docs/ARQUITETURA.md): sistemas, módulos e escolhas técnicas.
 - [Pendências](docs/PENDENCIAS.md): valores provisórios e o que falta decidir.
 - [Testes manuais](docs/TESTES.md): o que testar em cada versão.
+- [Estudo de diversão](docs/ESTUDO_DIVERSAO.md): como deixar o jogo mais engraçado, com ideias para as próximas versões.
 
 ## Versão
 
@@ -30,6 +31,7 @@ O número aparece no canto inferior direito do jogo. O histórico fica em [Versi
 | 4. Modo Motorized: motores, hélices, propulsores e barcos | Pronta (versões 1.4 a 1.9), aguardando a sua aprovação. Os aviões saíram por enquanto |
 | 5. Partidas: fila, construção de 5 minutos, corrida, eliminação, resultados e recompensas | Em teste (versão 1.10). Falta separar lobby e partidas em servidores, o que exige publicar |
 | 6. Modo Scrap Cart: carrinhos sem motor, descida, duas tentativas | Em teste (versão 1.12) |
+| 7. Mapas e eventos: o ferro-velho, com explosões e perigos, é o começo | Em andamento (versão 1.13) |
 
 ## Jogar
 
@@ -41,7 +43,7 @@ O `JOGAR.bat` funciona em qualquer computador com o Studio. O atalho aponta para
 powershell -ExecutionPolicy RemoteSigned -File tools\jogar.ps1 -CriarAtalho
 ```
 
-Para editar o jogo, abra o arquivo mais novo da pasta `place`, como `ScrapRacing-v1.12.rbxl`, e aperte **F5** para testar. A oficina só aparece com o jogo rodando, porque é montada por código.
+Para editar o jogo, abra o arquivo mais novo da pasta `place`, como `ScrapRacing-v1.13.rbxl`, e aperte **F5** para testar. A oficina só aparece com o jogo rodando, porque é montada por código.
 
 | Ação | Comando |
 |---|---|
@@ -99,6 +101,12 @@ No celular, os mesmos comandos são botões: toque onde a peça vai ficar e depo
 4. Vale a melhor tentativa. Quem cruzou a chegada fica na frente; depois conta a distância e, no empate, o tempo.
 
 No catálogo, em **Carros salvos**, há um **Carrinho sem motor** pronto para usar.
+
+## Ferro-velho e replay
+
+O botão **FERRO-VELHO** larga o carro da vaga em um pátio feito para destruir: faixas de impulso, rampas de salto, barris que explodem, martelos giratórios e prensas. Motores muito danificados pegam fogo e explodem, e o piloto é ejetado quando o banco se solta.
+
+Depois de uma batida, **P** mostra o replay em câmera lenta, com a tela limpa. Para gravar no Windows, use **Win + Alt + R**.
 
 ## Carros salvos
 

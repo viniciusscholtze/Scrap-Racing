@@ -17,6 +17,7 @@ PlaceTree.addScript("tests/ingame/WaterTest.luau", "WaterTest.luau", client)
 PlaceTree.addScript("tests/ingame/HillTest.luau", "HillTest.luau", client)
 PlaceTree.addScript("tests/ingame/RaceTest.luau", "RaceTest.luau", client)
 PlaceTree.addScript("tests/ingame/CartTest.luau", "CartTest.luau", client)
+PlaceTree.addScript("tests/ingame/ScrapTest.luau", "ScrapTest.luau", client)
 PlaceTree.addScript(
 	"tests/ingame/ServerTest.server.luau",
 	"ServerTest.server.luau",

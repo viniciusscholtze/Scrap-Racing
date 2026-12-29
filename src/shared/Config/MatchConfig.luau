@@ -86,6 +86,16 @@ MatchConfig.Track = {
 		{ At = 7700, Side = 0 },
 	},
 	BarrierSize = Vector3.new(34, 8, 4),
+	-- Barris que explodem, em trios: sempre sobra um lado livre, também ao lado das muretas.
+	Barrels = {
+		{ At = 1250, Side = 5 },
+		{ At = 2200, Side = -45 },
+		{ At = 2900, Side = -50 },
+		{ At = 4300, Side = 40 },
+		{ At = 5900, Side = -5 },
+		{ At = 6900, Side = -40 },
+		{ At = 7700, Side = -55 },
+	},
 }
 
 return MatchConfig

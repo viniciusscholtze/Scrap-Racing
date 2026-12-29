@@ -16,7 +16,7 @@ local PartCatalog = require(ReplicatedStorage.Shared.Config.PartCatalog)
 
 export type Piece = { Id: string, Entry: PartCatalog.Entry, CFrame: CFrame, Group: string? }
 export type Connection = { Key: string, A: string, B: string, Kind: "Weld" | "Axle" }
-export type Limits = { MaxPieces: number, MaxMass: number, MaxConnections: number, MaxMotors: number, MaxLights: number }
+export type Limits = { MaxPieces: number, MaxMass: number, MaxConnections: number, MaxMotors: number, MaxLights: number, MaxExplosives: number }
 export type Snapshot = { Pieces: { [string]: Piece }, Connections: { [string]: Connection } }
 -- O que falta para andar. Loose: peças sem ligação com o banco. Wheels: rodas ligadas que empurram.
 -- Propellers precisam de motor; Rockets não.
@@ -73,23 +73,26 @@ local function touching(a: Piece, b: Piece): boolean
 	return BuildGeometry.gap(a.CFrame, a.Entry.Size, b.CFrame, b.Entry.Size) <= BuildConfig.ConnectionTolerance
 end
 
--- Quantos motores e quantas luzes há nas peças.
-local function countActive(pieces: { [string]: Piece }): (number, number)
-	local motors, lights = 0, 0
+-- Quantos motores, luzes e explosivos há nas peças.
+local function countActive(pieces: { [string]: Piece }): (number, number, number)
+	local motors, lights, explosives = 0, 0, 0
 	for _, piece in pieces do
 		motors += if piece.Entry.Motor then 1 else 0
 		lights += if piece.Entry.Light then 1 else 0
+		explosives += if PartCatalog.isExplosive(piece.Entry) then 1 else 0
 	end
-	return motors, lights
+	return motors, lights, explosives
 end
 
 -- O limite que seria ultrapassado ao acrescentar estes componentes, ou nil.
-local function activeLimit(self: BuildState, newMotors: number, newLights: number): string?
-	local motors, lights = countActive(self.pieces)
+local function activeLimit(self: BuildState, newMotors: number, newLights: number, newExplosives: number): string?
+	local motors, lights, explosives = countActive(self.pieces)
 	if newMotors > 0 and motors + newMotors > self.limits.MaxMotors then
 		return "MotorLimit"
 	elseif newLights > 0 and lights + newLights > self.limits.MaxLights then
 		return "LightLimit"
+	elseif newExplosives > 0 and explosives + newExplosives > self.limits.MaxExplosives then
+		return "ExplosiveLimit"
 	end
 	return nil
 end
@@ -182,7 +185,7 @@ function BuildState.addPiece(self: BuildState, catalogId: string, cframe: CFrame
 	elseif self.mass + entry.Mass > self.limits.MaxMass then
 		return nil, "MassLimit"
 	end
-	local reached = activeLimit(self, if entry.Motor then 1 else 0, if entry.Light then 1 else 0)
+	local reached = activeLimit(self, if entry.Motor then 1 else 0, if entry.Light then 1 else 0, if PartCatalog.isExplosive(entry) then 1 else 0)
 	if reached then
 		return nil, reached
 	elseif not fits(entry, cframe) then

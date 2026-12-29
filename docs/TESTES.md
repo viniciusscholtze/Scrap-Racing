@@ -2,6 +2,20 @@
 
 O que você precisa testar em cada versão. Diga quais fez e se deram certo; a situação só muda com a sua resposta.
 
+## v1.13: explosões, piloto ejetado, replay e ferro-velho
+
+| Nº | O que fazer | O que deve acontecer | Situação |
+|---|---|---|---|
+| 1 | Em **Carros salvos**, use o **Carro explosivo**. Clique em **FERRO-VELHO**, o botão vermelho, e segure **W** | O carro larga em um pátio de sucata. As faixas azuis dão um impulso forte, sem quebrar nada | Pendente |
+| 2 | Bata em um barril vermelho e amarelo | Ele explode, acende outros, e o carro se desmonta | Pendente |
+| 3 | Continue batendo até perder o banco | O piloto voa mole, cai, e se levanta depois de uns segundos. Aparece uma frase na tela | Pendente |
+| 4 | Espere aparecer **VER REPLAY** e aperte **P** | A batida passa em câmera lenta, de três câmeras, sem botões na tela. **P** de novo sai antes do fim | Pendente |
+| 5 | Com o **Carro pronto**, passe pela rampa amarela, pelo martelo giratório e pare embaixo da prensa vermelha | A rampa faz voar, o martelo arremessa, e a prensa esmaga o que estiver embaixo | Pendente |
+| 6 | Monte um carro com **Cilindro de gás**, **Barril explosivo** ou **Caixa de fogos**, da aba **Sucata e materiais** | Eles explodem quando apanham muito. Cabem no máximo 6 por carro | Pendente |
+| 7 | Bata de frente com um carro com motor na **rampa** (V) | O motor pega fogo e, 3 segundos depois, explode | Pendente |
+| 8 | Entre em **JOGAR CORRIDA** | A corrida funciona como antes, agora com alguns barris na pista | Pendente |
+| 9 | Diga se a destruição está no ponto: carro frágil demais, resistente demais ou bom | Os valores são provisórios e fáceis de mudar | Pendente |
+
 ## v1.12: modo sem motor
 
 | Nº | O que fazer | O que deve acontecer | Situação |

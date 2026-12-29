@@ -24,6 +24,7 @@ Version.History = {
 	{ Major = 1, Minor = 10, Summary = "Descida sem motor muito mais inclinada e partidas com corrida" },
 	{ Major = 1, Minor = 11, Summary = "Atalho que abre o jogo direto, com dois cliques" },
 	{ Major = 1, Minor = 12, Summary = "Modo sem motor: descida com duas tentativas, valendo a melhor distância" },
+	{ Major = 1, Minor = 13, Summary = "Explosões, piloto ejetado, replay em câmera lenta e ferro-velho" },
 } :: { Entry }
 
 local current = Version.History[#Version.History]

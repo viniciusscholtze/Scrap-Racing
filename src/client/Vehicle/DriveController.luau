@@ -3,6 +3,7 @@
 	propulsores. Os comandos são os mesmos na terra e na água.
 	A força, o freio e a direção máximos de cada eixo são decididos no servidor e chegam por atributos.
 ]]
+local CollectionService = game:GetService("CollectionService")
 local ContextActionService = game:GetService("ContextActionService")
 local GuiService = game:GetService("GuiService")
 local LocalizationService = game:GetService("LocalizationService")
@@ -18,6 +19,7 @@ local ChaseCamera = require(script.Parent.ChaseCamera)
 local DriveUI = require(script.Parent.Parent.UI.DriveUI)
 local OwnPlot = require(script.Parent.Parent.Build.OwnPlot)
 local Pointer = require(script.Parent.Parent.Build.Pointer)
+local ReplayState = require(script.Parent.Parent.Replay.ReplayState)
 local Thrusters = require(script.Parent.Thrusters)
 local WaterForces = require(script.Parent.WaterForces)
 local WheelGrip = require(script.Parent.WheelGrip)
@@ -46,6 +48,9 @@ local function isKeyDown(...: Enum.KeyCode): boolean
 end
 
 local function readInput(): DriveModel.Input
+	if ReplayState.isPlaying then
+		return { Forward = 0, Turn = 0, Brake = false }
+	end
 	local isTyping = UserInputService:GetFocusedTextBox() ~= nil
 	local function active(id: string, ...: Enum.KeyCode): number
 		return if ui:isPressed(id) or (not isTyping and isKeyDown(...)) then 1 else 0
@@ -110,6 +115,24 @@ local function applyHillDrag(vehicle: Model, dt: number)
 	if core and vehicle:GetAttribute("Unpowered") and not core.Anchored then
 		local change = -core.AssemblyLinearVelocity * VehicleConfig.HillDrag * dt
 		core:ApplyImpulseAtPosition(change * core.AssemblyMass, core.AssemblyCenterOfMass)
+	end
+end
+
+-- Faixas de impulso: aceleram o veículo inteiro para onde as setas apontam, enquanto ele está em cima.
+local function applyBoost(vehicle: Model, dt: number)
+	local core = vehicle.PrimaryPart
+	if not core or core.Anchored then
+		return
+	end
+	for _, pad in CollectionService:GetTagged("BoostPad") do
+		if pad:IsA("BasePart") then
+			local offset = pad.CFrame:PointToObjectSpace(core.Position)
+			if math.abs(offset.X) < pad.Size.X / 2 and math.abs(offset.Z) < pad.Size.Z / 2 and offset.Y > 0 and offset.Y < 15 then
+				local change = pad.CFrame.LookVector * VehicleConfig.BoostAcceleration * dt
+				core:ApplyImpulseAtPosition(change * core.AssemblyMass, core.AssemblyCenterOfMass)
+				return
+			end
+		end
 	end
 end
 
@@ -194,6 +217,7 @@ local function drive(vehicle: Model): () -> ()
 		Thrusters.apply(vehicle, controls, speed, step)
 		WaterForces.apply(vehicle, getForward(), step)
 		applyHillDrag(vehicle, step)
+		applyBoost(vehicle, step)
 		WheelGrip.update(vehicle)
 		ui:render(
 			speed,

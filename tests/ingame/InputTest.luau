@@ -243,7 +243,7 @@ function InputTest.run(tools: Tools)
 		assert(cells.save.TextFits and panel.Saved.Info.TextFits and panel.Preview.Info.TextFits and panel.Preview.take.TextFits, "texto cortado")
 		task.wait(3) -- para as imagens do teste
 		click(center(cells.save))
-		assert(panel.Notice.Visible and #cells:GetChildren() == 4, "salvou a vaga vazia")
+		assert(panel.Notice.Visible and #cells:GetChildren() == 5, "salvou a vaga vazia")
 		task.wait(1)
 		click(center(cells.ready1))
 		assert(not catalogGui.Enabled, "o catálogo ficou aberto")

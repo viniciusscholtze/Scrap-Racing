@@ -86,6 +86,12 @@ function Detector.sample(self: Detector, now: number, velocity: Vector3, acceler
 	return peak
 end
 
+-- Até until, nenhuma mudança conta como batida: uma explosão acabou de jogar o veículo longe.
+function Detector.ignore(self: Detector, untilTime: number)
+	self.blindUntil = math.max(self.blindUntil, untilTime)
+	self.samples, self.peak = {}, nil
+end
+
 -- O obstáculo está no lado contrário à mudança de velocidade: quem está mais para lá sofre mais.
 function ImpactModel.damage(bodies: { [string]: Body }, change: Vector3): { [string]: number }
 	local config = VehicleConfig.Damage
@@ -94,6 +100,7 @@ function ImpactModel.damage(bodies: { [string]: Body }, change: Vector3): { [str
 	if strength <= 0 then
 		return result
 	end
+	local shake = if change.Magnitude > config.ShakeImpact then config.Shake else 0
 	local toObstacle = -change.Unit
 	local reachOf: { [string]: number } = {}
 	local contact = -math.huge
@@ -104,7 +111,7 @@ function ImpactModel.damage(bodies: { [string]: Body }, change: Vector3): { [str
 		contact = math.max(contact, reach)
 	end
 	for id, reach in reachOf do
-		local share = 1 - (contact - reach) / config.Reach
+		local share = math.max(shake, 1 - (contact - reach) / config.Reach)
 		if share > 0 then
 			result[id] = strength * share
 		end

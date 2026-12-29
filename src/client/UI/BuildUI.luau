@@ -67,6 +67,7 @@ type Data = {
 	testButton: TextButton,
 	waterButton: TextButton,
 	hillButton: TextButton,
+	scrapyardButton: TextButton,
 	hint: TextLabel,
 	totals: TextLabel,
 	checklist: TextLabel,
@@ -286,7 +287,7 @@ function BuildUI.new(translate: (string) -> string, actions: Actions): BuildUI
 	bottom.BackgroundTransparency = 1
 	bottom.AnchorPoint = Vector2.new(0.5, 1)
 	bottom.Position = UDim2.new(0.5, 0, 1, -12)
-	bottom.Size = UDim2.new(0, 440, 0, 52)
+	bottom.Size = UDim2.new(0, 526, 0, 52)
 	bottom.Parent = screen
 	local row = Instance.new("UIListLayout")
 	row.FillDirection = Enum.FillDirection.Horizontal
@@ -294,17 +295,20 @@ function BuildUI.new(translate: (string) -> string, actions: Actions): BuildUI
 	row.Padding = UDim.new(0, 10)
 	row.Parent = bottom
 	local placeButton = button("place", translate("tool.place"), bottom, actions.place)
-	placeButton.Size = UDim2.new(0, 140, 1, 0)
+	placeButton.Size = UDim2.new(0, 124, 1, 0)
 	placeButton.BackgroundColor3 = GOOD
 	local testButton = button("test", "", bottom, actions.test)
-	testButton.Size = UDim2.new(0, 140, 1, 0)
+	testButton.Size = UDim2.new(0, 124, 1, 0)
 
 	local waterButton = button("testWater", translate("tool.testWater"), bottom, actions.testWater)
-	waterButton.Size = UDim2.new(0, 140, 1, 0)
+	waterButton.Size = UDim2.new(0, 124, 1, 0)
 	waterButton.BackgroundColor3 = WATER
 	local hillButton = button("testHill", translate("tool.testHill"), bottom, actions.testHill)
-	hillButton.Size = UDim2.new(0, 140, 1, 0)
+	hillButton.Size = UDim2.new(0, 124, 1, 0)
 	hillButton.BackgroundColor3 = GOOD
+	local scrapyardButton = button("testScrapyard", translate("tool.testScrapyard"), bottom, actions.testScrapyard)
+	scrapyardButton.Size = UDim2.new(0, 124, 1, 0)
+	scrapyardButton.BackgroundColor3 = BAD
 
 	return setmetatable({
 		translate = translate,
@@ -315,6 +319,7 @@ function BuildUI.new(translate: (string) -> string, actions: Actions): BuildUI
 		testButton = testButton,
 		waterButton = waterButton,
 		hillButton = hillButton,
+		scrapyardButton = scrapyardButton,
 		hint = hint,
 		totals = totals,
 		checklist = checklist,
@@ -337,6 +342,7 @@ function BuildUI.render(self: BuildUI, view: View)
 	-- No toque, dá lugar ao botão COLOCAR.
 	self.waterButton.Visible = not view.Testing and not self.placeButton.Visible
 	self.hillButton.Visible = self.waterButton.Visible
+	self.scrapyardButton.Visible = self.waterButton.Visible
 	self.checklist.Visible = not view.Testing
 	self.hint.Text = view.Hint
 

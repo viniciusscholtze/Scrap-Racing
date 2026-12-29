@@ -22,6 +22,9 @@ export type Thrust = { Force: number, Medium: Medium, IsRocket: boolean? }
 export type Light = { Color: Color3, Face: "Front" | "Back" | "Top", Range: number, Brightness: number }
 -- MaxLoad: peso que a roda carrega sem perder aderência. Tread: em que chão ela gruda melhor.
 export type Wheel = { MaxLoad: number, Tread: "Street" | "OffRoad" | "Narrow" }
+-- A peça explode depois de muito danificada. Radius: até onde alcança, em studs. Power: dano no centro.
+-- Fuse: quantos segundos pega fogo antes. IsFirework: explode em várias cores.
+export type Blast = { Radius: number, Power: number, Fuse: number, IsFirework: boolean? }
 type Special = { Motor: Motor?, Thrust: Thrust?, Light: Light?, Wheel: Wheel? }
 export type Entry = {
 	Id: string,
@@ -41,6 +44,7 @@ export type Entry = {
 	Thrust: Thrust?,
 	Light: Light?,
 	Wheel: Wheel?,
+	Blast: Blast?,
 }
 
 local PartCatalog = {}
@@ -84,6 +88,7 @@ local function entry(
 		Thrust = extra.Thrust,
 		Light = extra.Light,
 		Wheel = extra.Wheel,
+		Blast = nil,
 	}
 end
 
@@ -192,12 +197,32 @@ PartCatalog.List = {
 	entry("FrontGrille", "Vehicle", "Block", "Structure", Vector3.new(4, 1.5, 0.4), rgb(190, 195, 200), M.Metal, 15, 0.4, 0.1, 70, 0),
 	entry("RollCage", "Vehicle", "Block", "Structure", Vector3.new(4, 4, 4), rgb(235, 185, 45), M.Metal, 50, 0.4, 0.1, 220, 0),
 	entry("LightBar", "Vehicle", "Block", "Structure", Vector3.new(4, 0.75, 0.5), rgb(28, 28, 30), M.Metal, 10, 0.4, 0.1, 30, 0, { Light = { Color = rgb(255, 244, 214), Face = "Front", Range = 60, Brightness = 5 } }),
+
+	-- Peças novas da 1.13.
+	entry("FuelBarrel", "Materials", "Block", "Structure", Vector3.new(2, 3, 2), rgb(200, 45, 35), M.Metal, 40, 0.4, 0.1, 45, 60),
+	entry("FireworkBox", "Materials", "Block", "Structure", Vector3.new(2.5, 1.5, 2), rgb(120, 60, 160), M.Cardboard, 12, 0.5, 0.1, 25, 20),
 } :: { Entry }
+
+-- PROVISÓRIO: o que explode, e com que força. Todo motor pega fogo antes; o resto estoura quase na hora.
+local BLASTS: { [string]: Blast } = {
+	WasherMotor = { Radius = 9, Power = 55, Fuse = 3 },
+	MowerEngine = { Radius = 9, Power = 50, Fuse = 3 },
+	ElectricMotor = { Radius = 10, Power = 60, Fuse = 3 },
+	CarEngine = { Radius = 14, Power = 100, Fuse = 3 },
+	V8Engine = { Radius = 17, Power = 130, Fuse = 3 },
+	TruckEngine = { Radius = 18, Power = 140, Fuse = 3 },
+	Rocket = { Radius = 14, Power = 100, Fuse = 1 },
+	JetEngine = { Radius = 20, Power = 150, Fuse = 1.5 },
+	GasCylinder = { Radius = 22, Power = 160, Fuse = 0.8 },
+	FuelBarrel = { Radius = 24, Power = 180, Fuse = 0.6 },
+	FireworkBox = { Radius = 18, Power = 80, Fuse = 0.6, IsFirework = true },
+}
 
 local byId: { [string]: Entry } = {}
 for _, item in PartCatalog.List do
 	assert(byId[item.Id] == nil, `peça repetida no catálogo: {item.Id}`)
 	byId[item.Id] = item
+	item.Blast = BLASTS[item.Id]
 end
 
 -- Em que divisão da aba de partes de veículos a peça aparece, ou nil nas outras abas.
@@ -219,6 +244,11 @@ end
 -- O que não vale no modo sem motor.
 function PartCatalog.isPropulsion(item: Entry): boolean
 	return item.Motor ~= nil or item.Thrust ~= nil
+end
+
+-- Peça que só serve para explodir. Tem limite próprio.
+function PartCatalog.isExplosive(item: Entry): boolean
+	return item.Blast ~= nil and not PartCatalog.isPropulsion(item)
 end
 
 function PartCatalog.get(id: string): Entry?

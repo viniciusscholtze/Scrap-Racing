@@ -25,6 +25,7 @@ local OwnPlot = require(script.Parent.OwnPlot)
 local PieceVisuals = require(script.Parent.PieceVisuals)
 local PlotGraph = require(script.Parent.PlotGraph)
 local Pointer = require(script.Parent.Pointer)
+local ReplayState = require(script.Parent.Parent.Replay.ReplayState)
 local Selection = require(script.Parent.Selection)
 
 local FAILED = Color3.fromRGB(240, 70, 60)
@@ -99,6 +100,8 @@ local function currentHint(): string
 			return "hint.testingTouch"
 		elseif plot:GetAttribute("TestPlace") == "Hill" then
 			return "hint.testingHill"
+		elseif plot:GetAttribute("TestPlace") == "Scrapyard" then
+			return "hint.testingScrapyard"
 		end
 		return "hint.testing"
 	elseif held then
@@ -624,7 +627,7 @@ local function selectWhole()
 	end
 end
 
-local function toggleTest(place: "Land" | "Water" | "Hill")
+local function toggleTest(place: "Land" | "Water" | "Hill" | "Scrapyard")
 	if isRacing() then
 		-- Um toque sem querer no meio da corrida não pode eliminar ninguém.
 		if os.clock() > giveUpConfirmUntil then
@@ -761,10 +764,13 @@ local actions: BuildUI.Actions = {
 	testHill = function()
 		toggleTest("Hill")
 	end,
+	testScrapyard = function()
+		toggleTest("Scrapyard")
+	end,
 }
 
 local function onInput(input: InputObject, processed: boolean)
-	if processed then
+	if processed or ReplayState.isPlaying then
 		return
 	end
 	if catalogOpen and not isTesting() then
@@ -822,7 +828,7 @@ local function onInput(input: InputObject, processed: boolean)
 end
 
 local function onTap(position: Vector2, processed: boolean)
-	if processed or catalogOpen or isTesting() then
+	if processed or catalogOpen or ReplayState.isPlaying or isTesting() then
 		return
 	end
 	local hit = Pointer.touch(position, plot, ignoredByPointer())

@@ -509,6 +509,23 @@ local builders: { [string]: () -> () } = {
 		tube("y", 0, 2.1, 0, 0.3, 0.5, BRASS, M.Metal)
 		box(0, -2.15, 0, 1.4, 0.2, 1.4, DARK, M.Metal)
 	end,
+	FuelBarrel = function()
+		tube("y", 0, 0, 0, 2.94, 1.86, rgb(200, 45, 35), M.Metal)
+		for _, y in { -1.4, -0.5, 0.5, 1.4 } do
+			tube("y", 0, y, 0, 0.16, 2, rgb(150, 32, 26), M.Metal)
+		end
+		tube("y", 0, 0, 0, 0.7, 1.9, YELLOW)
+		tube("y", 0.5, 1.47, 0, 0.06, 0.4, BLACK, M.Metal)
+	end,
+	FireworkBox = function()
+		box(0, -0.3, 0, 2.5, 0.9, 2, rgb(120, 60, 160), M.Cardboard)
+		box(0, -0.3, 0, 2.52, 0.3, 2.02, YELLOW)
+		for index, color in { RED, YELLOW, GREEN, BLUE } do
+			local x = -1.5 + index * 0.6
+			tube("y", x, 0.35, 0.35, 0.8, 0.4, color)
+			tube("y", x, 0.35, -0.35, 0.8, 0.4, color)
+		end
+	end,
 	WoodBarrel = function()
 		tube("y", 0, 0, 0, 3.96, 2.6, OAK, M.WoodPlanks)
 		tube("y", 0, 0, 0, 2.4, 2.9, OAK, M.WoodPlanks)

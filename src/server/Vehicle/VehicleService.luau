@@ -9,7 +9,7 @@ local DamageService = require(script.Parent.DamageService)
 local VehicleAssembler = require(script.Parent.VehicleAssembler)
 
 export type Vehicle = VehicleAssembler.Vehicle
-export type Place = "Land" | "Water" | "Hill" | "Race"
+export type Place = "Land" | "Water" | "Hill" | "Scrapyard" | "Race"
 
 -- State: a construção a montar; sem ela, a que está na vaga. IsHeld: parado até o release.
 -- IsUnpowered: motores, hélices e propulsores não têm força.
@@ -95,7 +95,7 @@ function VehicleService.release(player: Player)
 	if vehicle then
 		VehicleAssembler.release(vehicle)
 		giveControl(vehicle, player)
-		DamageService.watch(vehicle)
+		DamageService.watch(vehicle, player.UserId)
 	end
 end
 

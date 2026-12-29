@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local MatchConfig = require(ReplicatedStorage.Shared.Config.MatchConfig)
 local RaceTrack = require(ReplicatedStorage.Shared.Race.RaceTrack)
+local PropService = require(script.Parent.PropService)
 local WorldParts = require(script.Parent.WorldParts)
 
 local RaceTrackBuilder = {}
@@ -90,6 +91,11 @@ function RaceTrackBuilder.build()
 			Enum.Material.Concrete,
 			folder
 		)
+	end
+	for _, group in track.Barrels do
+		for index = -1, 1 do
+			PropService.addBarrel(at(group.At + math.abs(index) * 5) * CFrame.new(group.Side + index * 6, 0, 0))
+		end
 	end
 	folder.Parent = workspace
 end

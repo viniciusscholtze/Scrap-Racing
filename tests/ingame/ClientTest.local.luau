@@ -300,6 +300,19 @@ require(script.Parent.CartTest).run({
 })
 
 reset()
+require(script.Parent.ScrapTest).run({
+	Test = test,
+	WaitUntil = waitUntil,
+	Request = request,
+	Lines = lines,
+	Vehicle = function(): any
+		return waitUntil("veículo", 5, function()
+			return workspace.TestVehicles:FindFirstChild(`Vehicle_{player.UserId}`)
+		end)
+	end,
+})
+
+reset()
 test("o limite de peças é aplicado", function()
 	-- Uma fila de 10 bolas, copiada em blocos até encher.
 	local row = {}
