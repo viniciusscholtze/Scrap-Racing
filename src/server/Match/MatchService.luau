@@ -277,7 +277,7 @@ local function race(racers: { Player }): { [any]: RaceReferee.Outcome }
 		local state = BuildService.getState(player)
 		builds[player] = if state then state:copy() else nil :: any
 	end
-	VehicleService.reserveHill(mode.IsMotorless)
+	VehicleService.reserveHill(course.Id == "Hill")
 	local best: { [any]: RaceReferee.Outcome } = {}
 	for attempt = 1, mode.Attempts do
 		board:SetAttribute("Attempt", attempt)

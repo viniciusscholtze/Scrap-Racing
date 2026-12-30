@@ -27,6 +27,7 @@ Version.History = {
 	{ Major = 1, Minor = 13, Summary = "Explosões, piloto ejetado, replay em câmera lenta e ferro-velho" },
 	{ Major = 1, Minor = 14, Summary = "Destruição mais dramática, dinamite, balões e 80 peças novas" },
 	{ Major = 1, Minor = 15, Summary = "Corrida no ferro-velho, com circuito sorteado, três voltas, atalho e eventos" },
+	{ Major = 1, Minor = 16, Summary = "Ladeira do ferro-velho e eventos no modo sem motor" },
 } :: { Entry }
 
 local current = Version.History[#Version.History]

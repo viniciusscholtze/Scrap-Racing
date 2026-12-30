@@ -2,6 +2,18 @@
 
 O que você precisa testar em cada versão. Diga quais fez e se deram certo; a situação só muda com a sua resposta.
 
+## v1.16: ladeira do ferro-velho, sem motor
+
+| Nº | O que fazer | O que deve acontecer | Situação |
+|---|---|---|---|
+| 1 | Em **Carros salvos**, use o **Carrinho sem motor**. Clique em **JOGAR SEM MOTOR** e em **PULAR ESPERA** | O quadro mostra **Ladeira do ferro-velho**, e o carrinho larga no alto de uma descida de terra | Pendente |
+| 2 | Desça sem virar até chegar ao plano. Depois, desvie com toques curtos em **A** e **D** | O carrinho passa entre barris, pilhas, carros velhos, rampas e martelos. Segurar a tecla em alta velocidade o faz capotar | Pendente |
+| 3 | Fique atento ao aviso **CUIDADO!** logo depois da largada | Um trecho lá na frente fica vermelho e, segundos depois, explode ou recebe uma chuva de sucata | Pendente |
+| 4 | Faça a segunda tentativa | Os obstáculos estão nos mesmos lugares. O que você destruiu na primeira não volta | Pendente |
+| 5 | Clique em **JOGAR DE NOVO** | Agora é no **Morro** de grama, também com um evento. Na seguinte, volta a ladeira, com obstáculos em outros lugares | Pendente |
+| 6 | Bata de propósito em um barril e em uma rampa a toda velocidade | O carrinho explode ou voa longe, e a distância até ali vale | Pendente |
+| 7 | Diga se a ladeira está fácil, difícil ou boa | Os valores são provisórios e fáceis de mudar | Pendente |
+
 ## v1.15: corrida no ferro-velho
 
 | Nº | O que fazer | O que deve acontecer | Situação |

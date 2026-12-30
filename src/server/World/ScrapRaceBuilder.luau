@@ -108,21 +108,11 @@ local function buildShortcut(layout: Layout, parent: Instance)
 	end
 end
 
--- Um carro velho amassado, sobre o qual não dá para passar.
-local function wreck(ground: CFrame, color: Color3, parent: Instance)
-	block("Wreck", Vector3.new(44, 7, 17), ground * CFrame.new(0, 3.5, 0), color, Enum.Material.CorrodedMetal, parent)
-	block("Wreck", Vector3.new(22, 7, 15), ground * CFrame.new(-2, 10, 0) * CFrame.Angles(0, 0, math.rad(4)), color, Enum.Material.CorrodedMetal, parent)
-	for _, x in { -14, 14 } do
-		local wheel = block("Wreck", Vector3.new(19, 8, 8), ground * CFrame.new(x, 3.4, 0) * CFrame.Angles(0, math.rad(90), 0), rgb(30, 30, 32), Enum.Material.Rubber, parent)
-		wheel.Shape = Enum.PartType.Cylinder
-	end
-end
-
 -- As posições seguem as faixas ocupadas que ScrapRaceLayout confere: mude os dois juntos.
 local builders: { [string]: (at: (x: number, ahead: number) -> CFrame, side: number, parent: Instance) -> () } = {
 	Wrecks = function(at, side, parent)
-		wreck(at(side * 63, 0), JUNK[2], parent)
-		wreck(at(side * -63, 85), JUNK[3], parent)
+		ScrapMachines.wreck(at(side * 63, 0), JUNK[2], parent)
+		ScrapMachines.wreck(at(side * -63, 85), JUNK[3], parent)
 	end,
 	Barrels = function(at, side)
 		for index = -1, 1 do

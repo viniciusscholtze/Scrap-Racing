@@ -25,7 +25,7 @@ local MatchModes: { [string]: Mode } = {
 		Id = "ScrapCart",
 		Attempts = MatchConfig.ScrapCart.Attempts,
 		IsMotorless = true,
-		Courses = { "Hill" },
+		Courses = { "ScrapHill", "Hill" },
 	},
 }
 

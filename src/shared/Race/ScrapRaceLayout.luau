@@ -5,6 +5,7 @@
 local BuildConfig = require(script.Parent.Parent.Config.BuildConfig)
 local MatchConfig = require(script.Parent.Parent.Config.MatchConfig)
 local ScrapRaceConfig = require(script.Parent.Parent.Config.ScrapRaceConfig)
+local Dice = require(script.Parent.Parent.Util.Dice)
 local TrackPath = require(script.Parent.TrackPath)
 
 export type Kind = "Wrecks" | "Barrels" | "Boost" | "Kicker" | "Hammer" | "Press" | "Pile" | "Fork"
@@ -20,7 +21,6 @@ export type Layout = {
 	Shortcuts: { Shortcut }, -- o mesmo atalho, uma vez por volta
 	Zones: { number }, -- distâncias em que um evento pode acontecer
 }
-type Dice = { number: (min: number, max: number) -> number, pick: (count: number) -> number }
 
 local ScrapRaceLayout = {}
 
@@ -67,40 +67,13 @@ function ScrapRaceLayout.freeLane(kind: Kind): number
 	return least
 end
 
--- Gerador próprio, para o resultado ser igual em qualquer lugar.
-local function newDice(seed: number): Dice
-	local state = seed % 2147483646 + 1
-	local function roll(): number
-		state = state * 48271 % 2147483647
-		return state / 2147483647
-	end
-	for _ = 1, 5 do
-		roll()
-	end
-	return {
-		number = function(min: number, max: number): number
-			return min + (max - min) * roll()
-		end,
-		pick = function(count: number): number
-			return math.min(count, 1 + math.floor(roll() * count))
-		end,
-	}
-end
-
-local function shuffle(list: { any }, dice: Dice)
-	for index = #list, 2, -1 do
-		local other = dice.pick(index)
-		list[index], list[other] = list[other], list[index]
-	end
-end
-
-local function tracePath(dice: Dice?): (TrackPath.TrackPath, number, { Vector3 })
+local function tracePath(dice: Dice.Dice?): (TrackPath.TrackPath, number, { Vector3 })
 	local config = ScrapRaceConfig
 	local lap: { TrackPath.Point } = {}
 	local corners: { Vector3 } = {}
 	for index, corner in config.Corners do
 		local function moved(value: number): number
-			return value + (if dice then dice.number(-corner.Jitter, corner.Jitter) else 0)
+			return value + (if dice then dice:number(-corner.Jitter, corner.Jitter) else 0)
 		end
 		local point = { X = config.Center.X + moved(corner.X), Z = config.Center.Z + moved(corner.Z), Surface = corner.Surface }
 		lap[index] = point
@@ -185,17 +158,17 @@ local function straightenForks(path: TrackPath.TrackPath, obstacles: { Obstacle 
 	end
 end
 
-local function placeObstacles(path: TrackPath.TrackPath, lapLength: number, shortcut: Shortcut, dice: Dice): ({ Obstacle }, { number })
+local function placeObstacles(path: TrackPath.TrackPath, lapLength: number, shortcut: Shortcut, dice: Dice.Dice): ({ Obstacle }, { number })
 	local rule = ScrapRaceConfig.Slots
 	local places = {}
 	local start = ScrapRaceConfig.StartLine
 	for distance = start + rule.First, start + lapLength - rule.Last, rule.Spacing do
-		local at = distance + dice.number(-rule.Jitter, rule.Jitter)
+		local at = distance + dice:number(-rule.Jitter, rule.Jitter)
 		if math.abs(at - shortcut.From) > rule.JunctionClear and math.abs(at - shortcut.To) > rule.JunctionClear then
 			table.insert(places, at)
 		end
 	end
-	shuffle(places, dice)
+	dice:shuffle(places)
 	local zones = {}
 	for _ = 1, ZONES do
 		table.insert(zones, table.remove(places) :: number)
@@ -205,12 +178,12 @@ local function placeObstacles(path: TrackPath.TrackPath, lapLength: number, shor
 	local kinds: { Kind } = {}
 	while #kinds < #places do
 		local round = table.clone(ScrapRaceLayout.Kinds)
-		shuffle(round, dice)
+		dice:shuffle(round)
 		table.move(round, 1, #round, #kinds + 1, kinds)
 	end
 	local obstacles: { Obstacle } = {}
 	for index, at in places do
-		obstacles[index] = { Kind = kinds[index], At = at, Side = if dice.pick(2) == 1 then 1 else -1 }
+		obstacles[index] = { Kind = kinds[index], At = at, Side = if dice:pick(2) == 1 then 1 else -1 }
 	end
 	straightenForks(path, obstacles)
 	table.sort(obstacles, function(a: Obstacle, b: Obstacle)
@@ -220,7 +193,7 @@ local function placeObstacles(path: TrackPath.TrackPath, lapLength: number, shor
 end
 
 function ScrapRaceLayout.generate(seed: number): Layout
-	local dice = newDice(seed)
+	local dice = Dice.new(seed)
 	for try = 1, MAX_TRIES do
 		-- A última tentativa usa os cantos sem mudança, que sempre servem.
 		local path, lapLength, corners = tracePath(if try < MAX_TRIES then dice else nil)

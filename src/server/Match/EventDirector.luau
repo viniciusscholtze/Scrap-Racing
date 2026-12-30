@@ -27,7 +27,7 @@ type Run = {
 export type EventDirector = { start: () -> (), stop: () -> (), clear: () -> () }
 
 local CONFIG = ScrapRaceConfig.Events
-local MAIN = { "Tower", "Blast", "Fall" }
+local BASE_WIDTH, MAX_SCALE = 190, 3 -- em um lugar mais largo que este, os eventos se espalham e aumentam
 local RARE = "Ducks"
 local rgb = Color3.fromRGB
 local RED, BLACK = rgb(230, 45, 35), rgb(35, 35, 38)
@@ -144,25 +144,30 @@ local acts: { [string]: (run: Run, zone: Zone) -> () } = {
 	-- Explosões em ziguezague pela pista.
 	Blast = function(run, zone)
 		local config = CONFIG.Blast
-		for index = 1, config.Count do
+		local wide = run.Course.Width / BASE_WIDTH
+		local count = math.floor(config.Count * math.min(wide, MAX_SCALE))
+		for index = 1, count do
 			if run.IsOver then
 				return
 			end
-			local side = (if index % 2 == 0 then 1 else -1) * random:NextNumber(15, 65)
-			local ahead = (index / config.Count - 0.5) * CONFIG.ZoneLength
+			local side = (if index % 2 == 0 then 1 else -1) * random:NextNumber(15, 65) * wide
+			local ahead = (index / count - 0.5) * CONFIG.ZoneLength
 			DamageService.explode((zone.Frame * CFrame.new(side, 4, -ahead)).Position, config.Blast :: PartCatalog.Blast)
-			task.wait(config.Every)
+			-- Mais explosões, no mesmo tempo.
+			task.wait(config.Every * config.Count / count)
 		end
 	end,
 	-- Fardos que caem do céu. Os de um lado ficam; os do outro se desfazem, para sobrar passagem.
 	Fall = function(run, zone)
 		local config = CONFIG.Fall
-		for index = 1, config.Bales do
+		local wide = run.Course.Width / BASE_WIDTH
+		local scale = math.min(wide, MAX_SCALE)
+		for index = 1, math.floor(config.Bales * scale) do
 			if run.IsOver then
 				return
 			end
 			local stays = index % 2 == 0
-			local side = (if stays then 1 else -1) * zone.Side * random:NextNumber(20, 80)
+			local side = (if stays then 1 else -1) * zone.Side * random:NextNumber(20, 80) * wide
 			local ahead = random:NextNumber(-0.5, 0.5) * CONFIG.ZoneLength
 			local ground = zone.Frame * CFrame.new(side, 0, ahead) * CFrame.Angles(0, random:NextNumber(0, 3), 0)
 			task.spawn(function()
@@ -191,7 +196,7 @@ local acts: { [string]: (run: Run, zone: Zone) -> () } = {
 					bale:Destroy()
 				end
 			end)
-			task.wait(0.35)
+			task.wait(0.35 / scale)
 		end
 	end,
 	-- Raro: chovem patos de borracha em volta de cada um. Atrapalham mais do que machucam.
@@ -248,7 +253,7 @@ function EventDirector.new(course: Courses.Course, board: Instance, getCores: ()
 	for index, distance in course.Zones do
 		local side = if index % 2 == 0 then 1 else -1
 		local frame = course.frameAt(distance)
-		run.Zones[index] = { Frame = frame, Side = side, Tower = buildTower(frame, side, course.Width / 2, folder) }
+		run.Zones[index] = { Frame = frame, Side = side, Tower = if table.find(course.Events, "Tower") then buildTower(frame, side, course.Width / 2, folder) else {} }
 	end
 	board:SetAttribute("EventKind", nil)
 
@@ -256,11 +261,11 @@ function EventDirector.new(course: Courses.Course, board: Instance, getCores: ()
 		if #run.Zones == 0 or forced == "None" then
 			return
 		end
-		task.wait(if forced then 2 else random:NextNumber(CONFIG.FirstSeconds, CONFIG.LastSeconds) - CONFIG.WarningSeconds)
+		task.wait(if forced then 2 else random:NextNumber(course.EventSeconds.First, course.EventSeconds.Last) - CONFIG.WarningSeconds)
 		if run.IsOver then
 			return
 		end
-		perform(run, forced or MAIN[random:NextInteger(1, #MAIN)])
+		perform(run, forced or course.Events[random:NextInteger(1, #course.Events)])
 		if forced or random:NextNumber() > CONFIG.RareChance then
 			return
 		end

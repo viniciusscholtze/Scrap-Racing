@@ -300,6 +300,19 @@ require(script.Parent.CartTest).run({
 })
 
 reset()
+require(script.Parent.ScrapHillTest).run({
+	Test = test,
+	WaitUntil = waitUntil,
+	Request = request,
+	Lines = lines,
+	Vehicle = function(): any
+		return waitUntil("veículo", 5, function()
+			return workspace.TestVehicles:FindFirstChild(`Vehicle_{player.UserId}`)
+		end)
+	end,
+})
+
+reset()
 require(script.Parent.ScrapRaceTest).run({
 	Test = test,
 	WaitUntil = waitUntil,

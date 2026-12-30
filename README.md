@@ -31,7 +31,7 @@ O número aparece no canto inferior direito do jogo. O histórico fica em [Versi
 | 4. Modo Motorized: motores, hélices, propulsores e barcos | Pronta (versões 1.4 a 1.9), aguardando a sua aprovação. Os aviões saíram por enquanto |
 | 5. Partidas: fila, construção de 5 minutos, corrida, eliminação, resultados e recompensas | Em teste (versão 1.10). Falta separar lobby e partidas em servidores, o que exige publicar |
 | 6. Modo Scrap Cart: carrinhos sem motor, descida, duas tentativas | Em teste (versão 1.12) |
-| 7. Mapas e eventos: ferro-velho com corrida, circuito sorteado e eventos; faltam dois mapas | Em andamento (versão 1.15) |
+| 7. Mapas e eventos: ferro-velho pronto nos dois modos, com eventos; faltam dois mapas | Em andamento (versão 1.16) |
 
 ## Jogar
 
@@ -43,7 +43,7 @@ O `JOGAR.bat` funciona em qualquer computador com o Studio. O atalho aponta para
 powershell -ExecutionPolicy RemoteSigned -File tools\jogar.ps1 -CriarAtalho
 ```
 
-Para editar o jogo, abra o arquivo mais novo da pasta `place`, como `ScrapRacing-v1.15.rbxl`, e aperte **F5** para testar. A oficina só aparece com o jogo rodando, porque é montada por código.
+Para editar o jogo, abra o arquivo mais novo da pasta `place`, como `ScrapRacing-v1.16.rbxl`, e aperte **F5** para testar. A oficina só aparece com o jogo rodando, porque é montada por código.
 
 | Ação | Comando |
 |---|---|

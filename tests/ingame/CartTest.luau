@@ -79,6 +79,9 @@ function CartTest.run(tools: Tools)
 		return player:GetAttribute("RaceDistance")
 	end
 
+	-- Estes testes conhecem o morro; a ladeira do ferro-velho tem os dela.
+	(ReplicatedStorage:WaitForChild("TestSetup") :: RemoteFunction):InvokeServer({ Course = "Hill", Event = "None" })
+
 	tools.Test("sem motor: o botão entra no modo, e motores não valem na construção", function()
 		request("LoadCar", "ready1")
 		assert(plot:GetAttribute("Motors") == 1, "o carro pronto está sem motor")

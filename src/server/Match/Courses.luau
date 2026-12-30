@@ -10,6 +10,9 @@ local MatchConfig = require(ReplicatedStorage.Shared.Config.MatchConfig)
 local RaceTrack = require(ReplicatedStorage.Shared.Race.RaceTrack)
 local ScrapRaceConfig = require(ReplicatedStorage.Shared.Config.ScrapRaceConfig)
 local ScrapRaceLayout = require(ReplicatedStorage.Shared.Race.ScrapRaceLayout)
+local ScrapHillConfig = require(ReplicatedStorage.Shared.Config.ScrapHillConfig)
+local ScrapHillLayout = require(ReplicatedStorage.Shared.Race.ScrapHillLayout)
+local ScrapHillBuilder = require(script.Parent.Parent.World.ScrapHillBuilder)
 local ScrapRaceBuilder = require(script.Parent.Parent.World.ScrapRaceBuilder)
 local RaceReferee = require(script.Parent.RaceReferee)
 
@@ -19,8 +22,10 @@ export type Course = {
 	Laps: number,
 	Clearance: number,
 	Width: number,
-	-- Distâncias em que um evento pode acontecer. Vazio: esta corrida não tem eventos.
+	-- Distâncias em que um evento pode acontecer, quais podem sair e quando começam, contando da largada.
 	Zones: { number },
+	Events: { string },
+	EventSeconds: { First: number, Last: number },
 	frameAt: (distance: number) -> CFrame,
 	gridSlot: (index: number) -> CFrame,
 	-- Monta o que muda de uma corrida para outra.
@@ -30,6 +35,12 @@ export type Course = {
 local Courses = {}
 
 local function nothing() end
+
+local RACE_EVENTS = { "Tower", "Blast", "Fall" }
+local RACE_SECONDS = { First = ScrapRaceConfig.Events.FirstSeconds, Last = ScrapRaceConfig.Events.LastSeconds }
+-- Nas descidas não há torre: elas são largas demais para uma atravessar.
+local HILL_EVENTS = { "Blast", "Fall" }
+local HILL_SECONDS = { First = ScrapHillConfig.EventFirstSeconds, Last = ScrapHillConfig.EventLastSeconds }
 
 local makers: { [string]: (seed: number) -> Course } = {
 	Field = function()
@@ -45,6 +56,8 @@ local makers: { [string]: (seed: number) -> Course } = {
 			Clearance = MatchConfig.Track.SpawnClearance,
 			Width = MatchConfig.Track.Width,
 			Zones = MatchConfig.Track.EventZones,
+			Events = RACE_EVENTS,
+			EventSeconds = RACE_SECONDS,
 			frameAt = function(distance)
 				return CFrame.new(0, RaceTrack.SurfaceY, 0) * RaceTrack.Path:frameAt(distance)
 			end,
@@ -67,6 +80,8 @@ local makers: { [string]: (seed: number) -> Course } = {
 			Clearance = ScrapRaceConfig.SpawnClearance,
 			Width = ScrapRaceConfig.Width,
 			Zones = layout.Zones,
+			Events = RACE_EVENTS,
+			EventSeconds = RACE_SECONDS,
 			frameAt = function(distance)
 				return ScrapRaceLayout.frameAt(layout, distance)
 			end,
@@ -75,6 +90,30 @@ local makers: { [string]: (seed: number) -> Course } = {
 			end,
 			build = function()
 				ScrapRaceBuilder.build(layout)
+			end,
+		}
+	end,
+	ScrapHill = function(seed)
+		local layout = ScrapHillLayout.generate(seed)
+		return {
+			Id = "ScrapHill",
+			Track = {
+				Path = ScrapHillLayout.Path,
+				HalfWidth = math.huge,
+				StartLine = ScrapHillLayout.StartLine,
+				Finish = ScrapHillLayout.Finish,
+				RestBelowY = BuildConfig.Field.Y + MatchConfig.ScrapCart.RestHeight,
+			},
+			Laps = 1,
+			Clearance = BuildConfig.TestHill.SpawnClearance,
+			Width = ScrapHillConfig.Width,
+			Zones = ScrapHillConfig.EventZones,
+			Events = HILL_EVENTS,
+			EventSeconds = HILL_SECONDS,
+			frameAt = ScrapHillLayout.frameAt,
+			gridSlot = ScrapHillLayout.gridSlot,
+			build = function()
+				ScrapHillBuilder.build(layout)
 			end,
 		}
 	end,
@@ -90,8 +129,10 @@ local makers: { [string]: (seed: number) -> Course } = {
 			},
 			Laps = 1,
 			Clearance = BuildConfig.TestHill.SpawnClearance,
-			Width = math.huge,
-			Zones = {},
+			Width = ScrapHillConfig.Width,
+			Zones = ScrapHillConfig.EventZones,
+			Events = HILL_EVENTS,
+			EventSeconds = HILL_SECONDS,
 			frameAt = function(distance)
 				return CFrame.new(0, BuildConfig.Field.Y, 0) * CartTrack.Path:frameAt(distance)
 			end,

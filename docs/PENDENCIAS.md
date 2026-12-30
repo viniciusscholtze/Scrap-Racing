@@ -32,6 +32,7 @@ Nada aqui é decisão aprovada. Quando você decidir, o valor vai para a configu
 | Piloto ejetado: fica mole por 3,5 s | ver arquivo | `VehicleConfig.Eject` |
 | Ferro-velho: impulso, rampas, pilhas, barris, martelos e prensas | ver arquivo | `ScrapyardConfig` |
 | Corrida no ferro-velho: circuito, obstáculos e atalho | ver arquivo | `ScrapRaceConfig` |
+| Ladeira do ferro-velho: obstáculos e eventos | ver arquivo | `ScrapHillConfig` |
 | Eventos das corridas: quando, quanto dura e que força têm | ver arquivo | `ScrapRaceConfig.Events` |
 | Barris na pista do campo: 7 trios | ver arquivo | `MatchConfig.Track.Barrels` |
 | Replay: 2,5 s antes e 3 s depois da batida, em três câmeras | ver arquivo | `ReplayTimeline` |
@@ -137,11 +138,18 @@ As próximas ideias, tiradas do Garry's Mod, estão em `docs/ESTUDO_GARRYS_MOD.m
 
 ## Fase 7
 
-O **ferro-velho** está pronto para a corrida com motor desde a 1.15: circuito sorteado a cada partida, três voltas, um atalho, bifurcação, um evento principal com aviso e um raro. Ainda faltam:
+O **ferro-velho** está pronto nos dois modos. Com motor, desde a 1.15: circuito sorteado a cada partida, três voltas, um atalho, bifurcação, um evento principal com aviso e um raro. Sem motor, desde a 1.16: uma ladeira com obstáculos sorteados e um evento. Ainda faltam:
 
-- O ferro-velho no modo sem motor, que precisa de uma descida. Hoje esse modo só tem o morro, e sem eventos.
 - Litoral e Região montanhosa.
 - Pontes, elevadores e plataformas (8.4).
+
+### Regras que escolhi na 1.16
+
+1. A ladeira tem a mesma inclinação do morro (60 graus) e a mesma chegada, a 3600 studs. Os dois se alternam, e a primeira partida é na ladeira.
+2. A largura é dividida em 12 faixas, e cada uma tem exatamente dois obstáculos na descida inteira: largar no meio ou na ponta dá no mesmo. Nunca há dois lado a lado.
+3. Não há faixas de impulso: neste modo, a força vem só da gravidade.
+4. O evento começa entre 9 e 12 segundos depois da largada e acontece mais adiante, uma vez em cada tentativa. Não há torre, porque a ladeira é larga demais. O morro ganhou os mesmos eventos.
+5. Entre as duas tentativas, o carrinho volta inteiro, mas os barris e as caixas destruídos não voltam.
 
 ### Regras que escolhi na 1.15
 

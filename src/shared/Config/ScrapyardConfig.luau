@@ -20,8 +20,8 @@ ScrapyardConfig.Boosts = { At = 130, Length = 90, Width = 18, Spacing = 50, Coun
 ScrapyardConfig.Piles = { At = 320, Spacing = 100, Count = 6, FirstX = -275, Rows = 4 }
 ScrapyardConfig.Kickers = { At = 330, Spacing = 100, Count = 6, FirstX = -225, Width = 34, Length = 44, Angle = 24 }
 
--- Barris de combustível, espalhados onde caem os saltos.
-ScrapyardConfig.Barrels = { At = 480, Rows = 4, RowSpacing = 34, Columns = 9, ColumnSpacing = 68 }
+-- Barris de combustível, espalhados onde caem os saltos. Vão de muro a muro: não sobra corredor nas beiradas.
+ScrapyardConfig.Barrels = { At = 480, Rows = 4, RowSpacing = 34, Columns = 10, ColumnSpacing = 68 }
 
 -- Martelos que giram rente ao chão.
 ScrapyardConfig.Hammers = { At = 710, Spacing = 160, Count = 4, Reach = 62, Speed = 2.4 }

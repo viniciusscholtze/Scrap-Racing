@@ -65,6 +65,16 @@ function ScrapMachines.kicker(ground: CFrame, width: number, length: number, deg
 	wedge.Parent = parent
 end
 
+-- Um carro velho amassado, sobre o qual não dá para passar.
+function ScrapMachines.wreck(ground: CFrame, color: Color3, parent: Instance)
+	block("Wreck", Vector3.new(44, 7, 17), ground * CFrame.new(0, 3.5, 0), color, Enum.Material.CorrodedMetal, parent)
+	block("Wreck", Vector3.new(22, 7, 15), ground * CFrame.new(-2, 10, 0) * CFrame.Angles(0, 0, math.rad(4)), color, Enum.Material.CorrodedMetal, parent)
+	for _, x in { -14, 14 } do
+		local wheel = block("Wreck", Vector3.new(19, 8, 8), ground * CFrame.new(x, 3.4, 0) * CFrame.Angles(0, math.rad(90), 0), rgb(30, 30, 32), Enum.Material.Rubber, parent)
+		wheel.Shape = Enum.PartType.Cylinder
+	end
+end
+
 -- Pilha de caixas em pirâmide. Com group, ela não volta depois de derrubada (ver PropService).
 function ScrapMachines.pile(ground: CFrame, rows: number, group: string?)
 	local size = 3 -- lado do Crate; as de papelão são um pouco menores

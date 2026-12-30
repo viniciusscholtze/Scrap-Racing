@@ -54,6 +54,8 @@ O fim do nome do arquivo define o tipo do script, pela regra da Sincronização 
 | `Shared/Build/PieceShapes` | A aparência de cada peça, como lista de formas simples |
 | `Shared/Build/PieceFactory` | Cria a peça física a partir do catálogo |
 | `Shared/Vehicle/BlastModel` | Dano e empurrão de uma explosão, pela distância |
+| `Shared/Race/ScrapHillLayout` | Sorteia os obstáculos da ladeira do ferro-velho |
+| `Shared/Util/Dice` | Sorteio com seed, igual em qualquer lugar |
 | `Shared/Race/ScrapRaceLayout` | Sorteia o circuito do ferro-velho e confere se ele é justo |
 | `Shared/Vehicle/LiftModel` | Quanto os balões podem sustentar |
 | `Shared/Build/ShapeKit` | Formas simples e cores usadas para desenhar as peças |
@@ -75,6 +77,8 @@ O fim do nome do arquivo define o tipo do script, pela regra da Sincronização 
 | `Server/World/CartTrackBuilder` | Marca a chegada do modo sem motor |
 | `Server/World/ScrapyardBuilder` | Monta o ferro-velho, com martelos e prensas |
 | `Server/World/ScrapRaceBuilder` | Monta o circuito sorteado do ferro-velho |
+| `Server/World/ScrapHillBuilder` | Monta a ladeira do ferro-velho |
+| `Server/World/SlopeBuilder` | A descida inclinada, usada no morro e na ladeira |
 | `Server/World/ScrapMachines` | Martelo, prensa, impulso, rampa e pilha, usados nos dois ferros-velhos |
 | `Server/World/TrackPieces` | Chão de pista comum às corridas |
 | `Server/World/PropService` | Barris que explodem e pilhas que desabam, e que voltam depois |

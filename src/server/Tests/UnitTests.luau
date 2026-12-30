@@ -34,6 +34,8 @@ local MatchConfig = require(ReplicatedStorage.Shared.Config.MatchConfig)
 local RaceTrack = require(ReplicatedStorage.Shared.Race.RaceTrack)
 local ScrapRaceConfig = require(ReplicatedStorage.Shared.Config.ScrapRaceConfig)
 local ScrapRaceLayout = require(ReplicatedStorage.Shared.Race.ScrapRaceLayout)
+local ScrapHillConfig = require(ReplicatedStorage.Shared.Config.ScrapHillConfig)
+local ScrapHillLayout = require(ReplicatedStorage.Shared.Race.ScrapHillLayout)
 local TrackPath = require(ReplicatedStorage.Shared.Race.TrackPath)
 local CartTrack = require(ReplicatedStorage.Shared.Race.CartTrack)
 local RaceReferee = require(script.Parent.Parent.Match.RaceReferee)
@@ -899,6 +901,42 @@ local tests: { [string]: () -> () } = {
 		end
 		assert(different > 15, `só {different} circuitos diferentes`)
 		near(ScrapRaceLayout.generate(3).LapLength, ScrapRaceLayout.generate(3).LapLength)
+	end,
+	["ladeira do ferro-velho: toda faixa tem os mesmos obstáculos, nunca lado a lado, e a largada cabe"] = function()
+		local rule, width = ScrapHillConfig.Rows, ScrapHillLayout.CellWidth
+		for seed = 1, 60 do
+			local layout = ScrapHillLayout.generate(seed)
+			local found, perSide: { [number]: number } = {}, {}
+			for index, obstacle in layout.Obstacles do
+				found[obstacle.Kind] = true
+				perSide[obstacle.Side] = (perSide[obstacle.Side] or 0) + 1
+				assert(obstacle.At > 900 and obstacle.At < ScrapHillLayout.Finish - 200, `obstáculo em {obstacle.At}`)
+				for other = 1, index - 1 do
+					local near = layout.Obstacles[other]
+					if near.At == obstacle.At then
+						assert(math.abs(near.Side - obstacle.Side) > width * 1.5, `lado a lado no circuito {seed}`)
+					end
+				end
+			end
+			local lanes = 0
+			for _, count in perSide do
+				lanes += 1
+				equal(count, rule.PerCell)
+			end
+			equal(lanes, rule.Cells)
+			for _, kind in ScrapHillLayout.Kinds do
+				assert(found[kind], `sem {kind} em {seed}`)
+			end
+		end
+		local first = ScrapHillLayout.gridSlot(1)
+		for index = 1, MatchConfig.MaxPlayers do
+			local slot = ScrapHillLayout.gridSlot(index)
+			near(slot.Position.Y, first.Position.Y)
+			near(slot.Position.X, first.Position.X)
+			assert(math.abs(slot.Position.Z - ScrapHillConfig.Top.Z) < ScrapHillConfig.Width / 2 - 25, `lugar {index}`)
+			local along = ScrapHillLayout.Path:locate(slot.Position, 0, 400)
+			near(assert(along), ScrapHillLayout.StartLine)
+		end
 	end,
 	["corrida: o atalho conta, mas só para quem entrou pela boca"] = function()
 		local layout = ScrapRaceLayout.generate(5)
