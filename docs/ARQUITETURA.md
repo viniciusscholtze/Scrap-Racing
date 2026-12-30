@@ -54,6 +54,9 @@ O fim do nome do arquivo define o tipo do script, pela regra da Sincronização 
 | `Shared/Build/PieceShapes` | A aparência de cada peça, como lista de formas simples |
 | `Shared/Build/PieceFactory` | Cria a peça física a partir do catálogo |
 | `Shared/Vehicle/BlastModel` | Dano e empurrão de uma explosão, pela distância |
+| `Shared/Vehicle/LiftModel` | Quanto os balões podem sustentar |
+| `Shared/Build/ShapeKit` | Formas simples e cores usadas para desenhar as peças |
+| `Shared/Build/MorePieceShapes` | Aparência das peças da 1.14 |
 | `Shared/Replay/ReplayTimeline` | O roteiro do replay: câmera e velocidade em cada instante |
 | `Shared/Vehicle/DriveModel` | Transforma teclas em acelerador, freio e volante |
 | `Shared/Vehicle/WaterModel` | Força da água em cada canto de uma peça |
@@ -112,6 +115,9 @@ O fim do nome do arquivo define o tipo do script, pela regra da Sincronização 
 | `Client/Vehicle/WaterForces` | Aplica a flutuação e a resistência da água |
 | `Client/Vehicle/ChaseCamera` | Faz a câmera acompanhar as curvas |
 | `Client/Effects/EffectsController` | Mostra a destruição e empurra o próprio veículo e o próprio personagem |
+| `Client/Effects/PieceFire` | Fogo e fumaça de uma peça em chamas |
+| `Client/Effects/ScreenPunch` | Clarão e abertura do campo de visão nas explosões |
+| `Client/Vehicle/Balloons` | Puxa os balões para cima |
 | `Client/Effects/BlastVisuals` | Explosões, faíscas e cacos |
 | `Client/Effects/CameraShake` | Tremor da tela |
 | `Client/Effects/Sounds` | Efeitos sonoros |

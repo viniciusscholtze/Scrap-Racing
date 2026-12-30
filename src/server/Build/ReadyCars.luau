@@ -68,6 +68,7 @@ local ReadyCars: { ReadyCar } = {
 				piece("Bumper", 0, 1.75, 4.5),
 				piece("FuelBarrel", 0, 3.75, 3.3),
 				piece("FireworkBox", 0, 6, 3.3),
+				piece("Dynamite", 0, 7.25, 3.3),
 				piece("FireworkBox", 0, 5.6, -2.5),
 				piece("CarWheel", -2.5, 1.5, -2.4),
 				piece("CarWheel", 2.5, 1.5, -2.4),

@@ -25,6 +25,7 @@ Version.History = {
 	{ Major = 1, Minor = 11, Summary = "Atalho que abre o jogo direto, com dois cliques" },
 	{ Major = 1, Minor = 12, Summary = "Modo sem motor: descida com duas tentativas, valendo a melhor distância" },
 	{ Major = 1, Minor = 13, Summary = "Explosões, piloto ejetado, replay em câmera lenta e ferro-velho" },
+	{ Major = 1, Minor = 14, Summary = "Destruição mais dramática, dinamite, balões e 80 peças novas" },
 } :: { Entry }
 
 local current = Version.History[#Version.History]

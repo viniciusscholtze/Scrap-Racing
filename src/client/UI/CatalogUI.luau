@@ -492,6 +492,15 @@ function CatalogUI.show(self: CatalogUI, id: string)
 	if section then
 		table.insert(lines, `\n{t(`info.{section}`)}`)
 	end
+	if entry.Blast then
+		table.insert(lines, `\n{t("info.blast")}`)
+	end
+	if entry.Blast and entry.Blast.IsTriggered then
+		table.insert(lines, t("info.trigger"))
+	end
+	if entry.Lift then
+		table.insert(lines, `\n{t("info.lift")}`)
+	end
 	self.previewInfo.Text = table.concat(lines, "\n")
 	self:refresh()
 end

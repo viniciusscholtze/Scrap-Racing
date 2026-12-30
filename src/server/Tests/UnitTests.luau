@@ -26,6 +26,7 @@ local WaterModel = require(ReplicatedStorage.Shared.Vehicle.WaterModel)
 local Propulsion = require(script.Parent.Parent.Vehicle.Propulsion)
 local Drivetrain = require(script.Parent.Parent.Vehicle.Drivetrain)
 local BlastModel = require(ReplicatedStorage.Shared.Vehicle.BlastModel)
+local LiftModel = require(ReplicatedStorage.Shared.Vehicle.LiftModel)
 local ReplayTimeline = require(ReplicatedStorage.Shared.Replay.ReplayTimeline)
 local ImpactModel = require(script.Parent.Parent.Vehicle.ImpactModel)
 local VehicleConfig = require(ReplicatedStorage.Shared.Config.VehicleConfig)
@@ -471,6 +472,18 @@ local tests: { [string]: () -> () } = {
 		local close, far = BlastModel.push(Vector3.zero, body(5), blast), BlastModel.push(Vector3.zero, body(25), blast)
 		assert(close.X > 0 and close.Y > 0 and close.Magnitude > far.Magnitude and far.Magnitude > 0)
 		equal(BlastModel.push(Vector3.zero, body(40), blast), Vector3.zero)
+	end,
+	["balões: aliviam o peso, mas juntos nunca levantam o veículo"] = function()
+		equal(LiftModel.share(0, 500), 0)
+		equal(LiftModel.share(100, 1000), 1)
+		near(LiftModel.share(6000, 1000) * 6000, 1000 * VehicleConfig.MaxLift)
+		assert(VehicleConfig.MaxLift < 1)
+	end,
+	["dinamite: só ela explode por comando, e conta no limite de explosivos"] = function()
+		for _, entry in PartCatalog.List do
+			equal(entry.Blast ~= nil and entry.Blast.IsTriggered == true, entry.Id == "Dynamite")
+		end
+		assert(PartCatalog.isExplosive(assert(PartCatalog.get("Dynamite"))))
 	end,
 	["batida forte sacode até as peças de longe, e o voo da explosão não é batida"] = function()
 		local bodies = {

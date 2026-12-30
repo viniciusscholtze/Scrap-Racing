@@ -2,6 +2,19 @@
 
 O que você precisa testar em cada versão. Diga quais fez e se deram certo; a situação só muda com a sua resposta.
 
+## v1.14: destruição mais dramática, dinamite, balões e 80 peças novas
+
+| Nº | O que fazer | O que deve acontecer | Situação |
+|---|---|---|---|
+| 1 | Em **Carros salvos**, use o **Carro explosivo**. Clique em **FERRO-VELHO**, acelere e aperte **G** | A dinamite estoura e acende o resto. O carro se desmonta inteiro, e o piloto voa | Pendente |
+| 2 | Aperte **P** para ver o replay | As peças aparecem amassadas e pegando fogo, em câmera lenta | Pendente |
+| 3 | Com o **Carro pronto**, bata de leve e depois forte | As peças entortam e escurecem aos poucos. Ao perder o banco, tudo se solta e há uma última explosão | Pendente |
+| 4 | Repare nas explosões | Bolas de fogo, coluna de fumaça, cacos com rastro de fogo, mancha no chão e um clarão curto na tela | Pendente |
+| 5 | Abra o catálogo com **B** e veja as abas **Placas e tubos** e **Engraçadas**. Se elas não aparecerem, role a lista da esquerda | São 173 peças no total, todas com imagem | Pendente |
+| 6 | Monte um carro com peças novas, como **Roda de pizza** e **Motor de hamster** | Tudo encaixa e anda como as peças antigas | Pendente |
+| 7 | Coloque um **Cacho de balões** no carro e teste | O carro fica mais leve, sem sair do chão. O balão estoura ao bater | Pendente |
+| 8 | Diga se a destruição ficou no ponto e se o jogo continua fluindo bem | Os valores são provisórios e fáceis de mudar | Pendente |
+
 ## v1.13: explosões, piloto ejetado, replay e ferro-velho
 
 | Nº | O que fazer | O que deve acontecer | Situação |

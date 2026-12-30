@@ -31,6 +31,7 @@ local PEDALS: { { Id: string, Side: number, X: number, Y: number } } = {
 	{ Id = "brake", Side = 1, X = 110, Y = 40 },
 	{ Id = "forward", Side = 1, X = 20, Y = 130 },
 	{ Id = "backward", Side = 1, X = 20, Y = 40 },
+	{ Id = "detonate", Side = 1, X = 110, Y = 130 },
 }
 
 local function label(name: string, y: number, size: number, parent: Instance): TextLabel
@@ -123,7 +124,8 @@ function DriveUI.render(
 	condition: number,
 	warning: string?,
 	isTouch: boolean,
-	distance: number?
+	distance: number?,
+	hasDynamite: boolean
 )
 	local text = `{math.round(math.abs(speed) * KMH_PER_STUD)} km/h`
 	if distance then
@@ -133,7 +135,11 @@ function DriveUI.render(
 	self.status.Text = if warning
 		then self.translate(warning)
 		else `{self.translate("drive.condition")}: {math.ceil(condition * 100)}%`
-	self.pedals.Visible = isTouch
+	if hasDynamite and not isTouch then
+		self.status.Text ..= `   {self.translate("drive.dynamite")}`
+	end
+	self.pedals.Visible = isTouch;
+	(self.pedals :: any).detonate.Visible = hasDynamite
 end
 
 return DriveUI

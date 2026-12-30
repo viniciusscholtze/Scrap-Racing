@@ -24,8 +24,10 @@ export type Light = { Color: Color3, Face: "Front" | "Back" | "Top", Range: numb
 export type Wheel = { MaxLoad: number, Tread: "Street" | "OffRoad" | "Narrow" }
 -- A peça explode depois de muito danificada. Radius: até onde alcança, em studs. Power: dano no centro.
 -- Fuse: quantos segundos pega fogo antes. IsFirework: explode em várias cores.
-export type Blast = { Radius: number, Power: number, Fuse: number, IsFirework: boolean? }
-type Special = { Motor: Motor?, Thrust: Thrust?, Light: Light?, Wheel: Wheel? }
+-- IsTriggered: também explode quando o piloto manda (dinamite).
+export type Blast = { Radius: number, Power: number, Fuse: number, IsFirework: boolean?, IsTriggered: boolean? }
+-- Lift: peso que um balão sustenta no ar.
+type Special = { Motor: Motor?, Thrust: Thrust?, Light: Light?, Wheel: Wheel?, Lift: number? }
 export type Entry = {
 	Id: string,
 	Category: string,
@@ -44,14 +46,15 @@ export type Entry = {
 	Thrust: Thrust?,
 	Light: Light?,
 	Wheel: Wheel?,
+	Lift: number?,
 	Blast: Blast?,
 }
 
 local PartCatalog = {}
 
 -- Abas do catálogo, na ordem em que aparecem. Móveis e partes de veículos foram pedidos pelo
--- usuário; Materials guarda o que não é nem um nem outro.
-PartCatalog.Categories = { "Furniture", "Vehicle", "Materials" }
+-- usuário. Construction (placas e tubos) e Fun (engraçadas) seguem o menu do Garry's Mod.
+PartCatalog.Categories = { "Furniture", "Vehicle", "Construction", "Materials", "Fun" }
 -- Divisões da aba de partes de veículos, na ordem em que aparecem. Ver PartCatalog.section.
 PartCatalog.Sections = { "Seat", "Wheels", "Motors", "Thrusters", "Lights", "Body" }
 
@@ -88,6 +91,7 @@ local function entry(
 		Thrust = extra.Thrust,
 		Light = extra.Light,
 		Wheel = extra.Wheel,
+		Lift = extra.Lift,
 		Blast = nil,
 	}
 end
@@ -201,6 +205,88 @@ PartCatalog.List = {
 	-- Peças novas da 1.13.
 	entry("FuelBarrel", "Materials", "Block", "Structure", Vector3.new(2, 3, 2), rgb(200, 45, 35), M.Metal, 40, 0.4, 0.1, 45, 60),
 	entry("FireworkBox", "Materials", "Block", "Structure", Vector3.new(2.5, 1.5, 2), rgb(120, 60, 160), M.Cardboard, 12, 0.5, 0.1, 25, 20),
+
+	-- Peças novas da 1.14, escolhidas a partir do menu do Garry's Mod (docs/ESTUDO_GARRYS_MOD.md).
+	entry("RacingWheel", "Vehicle", "Cylinder", "Wheel", Vector3.new(1.5, 3, 3), rgb(28, 28, 30), M.Rubber, 45, 1.3, 0.2, 90, 35, { Wheel = { MaxLoad = 320, Tread = "Street" } }),
+	entry("LogWheel", "Vehicle", "Cylinder", "Wheel", Vector3.new(2, 3, 3), rgb(98, 62, 38), M.Wood, 90, 0.7, 0.1, 90, 140, { Wheel = { MaxLoad = 500, Tread = "OffRoad" } }),
+	entry("PizzaWheel", "Vehicle", "Cylinder", "Wheel", Vector3.new(0.6, 4, 4), rgb(196, 132, 66), M.SmoothPlastic, 20, 0.8, 0.1, 35, 40, { Wheel = { MaxLoad = 180, Tread = "Narrow" } }),
+	entry("DonutWheel", "Vehicle", "Cylinder", "Wheel", Vector3.new(1, 3, 3), rgb(245, 130, 180), M.SmoothPlastic, 16, 0.8, 0.6, 40, 40, { Wheel = { MaxLoad = 180, Tread = "Street" } }),
+	entry("HamsterMotor", "Vehicle", "Block", "Motor", Vector3.new(2, 2.4, 2.4), rgb(190, 195, 200), M.Metal, 14, 0.5, 0.1, 35, 5, { Motor = { Torque = 5000, MaxSpeed = 38, Thrust = 3000 } }),
+	entry("BlenderMotor", "Vehicle", "Block", "Motor", Vector3.new(1.5, 2.5, 1.5), rgb(180, 48, 40), M.SmoothPlastic, 18, 0.5, 0.1, 35, 5, { Motor = { Torque = 6500, MaxSpeed = 55, Thrust = 4000 } }),
+	entry("TrainEngine", "Vehicle", "Block", "Motor", Vector3.new(3.5, 4, 6), rgb(44, 62, 54), M.Metal, 480, 0.5, 0.1, 240, 0, { Motor = { Torque = 80000, MaxSpeed = 55, Thrust = 34000 } }),
+	entry("FireExtinguisher", "Vehicle", "Block", "Structure", Vector3.new(1.2, 1.2, 4), rgb(180, 48, 40), M.Metal, 20, 0.5, 0.1, 55, 10, { Thrust = { Force = 7000, Medium = "Any", IsRocket = true } }),
+	entry("LeafBlower", "Vehicle", "Block", "Structure", Vector3.new(1.5, 2, 4), rgb(236, 110, 30), M.SmoothPlastic, 22, 0.5, 0.1, 45, 10, { Thrust = { Force = 8000, Medium = "Air" } }),
+	entry("PoliceLight", "Vehicle", "Block", "Structure", Vector3.new(4, 1, 1), rgb(28, 28, 30), M.SmoothPlastic, 8, 0.5, 0.1, 30, 5, { Light = { Color = rgb(90, 110, 255), Face = "Top", Range = 30, Brightness = 4 } }),
+	entry("SpotLamp", "Vehicle", "Block", "Structure", Vector3.new(2, 2.4, 2), rgb(62, 64, 68), M.Metal, 18, 0.5, 0.1, 40, 0, { Light = { Color = rgb(255, 248, 215), Face = "Front", Range = 60, Brightness = 6 } }),
+	entry("Fender", "Vehicle", "Block", "Structure", Vector3.new(1.5, 2, 4), rgb(196, 60, 44), M.Metal, 18, 0.5, 0.1, 70, 0),
+	entry("CarTrunk", "Vehicle", "Block", "Structure", Vector3.new(5, 1.6, 3), rgb(52, 98, 160), M.Metal, 40, 0.5, 0.1, 90, 0),
+	entry("SteeringWheel", "Vehicle", "Block", "Structure", Vector3.new(2.4, 2.4, 0.5), rgb(28, 28, 30), M.Rubber, 6, 0.5, 0.1, 35, 3),
+	entry("RoofRack", "Vehicle", "Block", "Structure", Vector3.new(4, 1, 5), rgb(28, 28, 30), M.Metal, 20, 0.5, 0.1, 70, 0),
+	entry("FuelTank", "Vehicle", "Block", "Structure", Vector3.new(4, 2, 2), rgb(190, 195, 200), M.Metal, 55, 0.5, 0.1, 60, 40),
+	entry("PassengerSeat", "Vehicle", "Block", "Structure", Vector3.new(3, 4, 3), rgb(58, 88, 140), M.Fabric, 35, 0.5, 0.1, 80, 30),
+	entry("TruckBed", "Vehicle", "Block", "Structure", Vector3.new(6, 2, 8), rgb(60, 110, 80), M.Metal, 190, 0.5, 0.1, 170, 300),
+	entry("PlateSmall", "Construction", "Block", "Structure", Vector3.new(2, 0.4, 2), rgb(125, 130, 134), M.DiamondPlate, 15, 0.5, 0.1, 80, 0),
+	entry("PlateMedium", "Construction", "Block", "Structure", Vector3.new(4, 0.4, 4), rgb(125, 130, 134), M.DiamondPlate, 50, 0.5, 0.1, 100, 0),
+	entry("PlateLong", "Construction", "Block", "Structure", Vector3.new(2, 0.4, 8), rgb(125, 130, 134), M.DiamondPlate, 55, 0.5, 0.1, 100, 0),
+	entry("PlateLarge", "Construction", "Block", "Structure", Vector3.new(8, 0.4, 8), rgb(125, 130, 134), M.DiamondPlate, 170, 0.5, 0.1, 130, 0),
+	entry("GlassPanel", "Construction", "Block", "Structure", Vector3.new(4, 0.4, 4), rgb(150, 190, 205), M.Glass, 30, 0.5, 0.1, 14, 0),
+	entry("PlasticPanel", "Construction", "Block", "Structure", Vector3.new(4, 0.4, 4), rgb(235, 120, 40), M.SmoothPlastic, 12, 0.5, 0.1, 40, 40),
+	entry("WoodPanel", "Construction", "Block", "Structure", Vector3.new(6, 0.4, 6), rgb(205, 165, 110), M.WoodPlanks, 45, 0.5, 0.1, 45, 160),
+	entry("GratePanel", "Construction", "Block", "Structure", Vector3.new(6, 0.4, 6), rgb(190, 195, 200), M.Metal, 45, 0.5, 0.1, 75, 0),
+	entry("BeamShort", "Construction", "Block", "Structure", Vector3.new(1, 1, 4), rgb(138, 84, 54), M.CorrodedMetal, 60, 0.5, 0.1, 150, 0),
+	entry("BeamLong", "Construction", "Block", "Structure", Vector3.new(1, 1, 14), rgb(138, 84, 54), M.CorrodedMetal, 200, 0.5, 0.1, 170, 0),
+	entry("WoodPole", "Construction", "Block", "Structure", Vector3.new(1, 10, 1), rgb(98, 62, 38), M.Wood, 50, 0.5, 0.1, 60, 130),
+	entry("BigPipe", "Construction", "Block", "Structure", Vector3.new(4, 4, 7), rgb(125, 130, 134), M.Concrete, 260, 0.5, 0.1, 190, 0),
+	entry("PlasticPipe", "Construction", "Cylinder", "Structure", Vector3.new(8, 1, 1), rgb(230, 232, 228), M.SmoothPlastic, 14, 0.5, 0.1, 40, 50),
+	entry("MetalFrame", "Construction", "Block", "Structure", Vector3.new(4, 4, 4), rgb(190, 195, 200), M.Metal, 45, 0.5, 0.1, 160, 0),
+	entry("Ladder", "Construction", "Block", "Structure", Vector3.new(2, 8, 0.5), rgb(235, 185, 45), M.Metal, 30, 0.5, 0.1, 80, 0),
+	entry("SawBlade", "Materials", "Block", "Structure", Vector3.new(4, 0.4, 4), rgb(190, 195, 200), M.Metal, 45, 0.5, 0.1, 130, 0),
+	entry("CinderBlock", "Materials", "Block", "Structure", Vector3.new(3, 1.5, 1.5), rgb(125, 130, 134), M.Concrete, 70, 0.5, 0.1, 110, 0),
+	entry("GasCan", "Materials", "Block", "Structure", Vector3.new(2, 2.5, 1), rgb(180, 48, 40), M.Metal, 18, 0.5, 0.1, 35, 25),
+	entry("PropaneTank", "Materials", "Block", "Structure", Vector3.new(2, 3, 2), rgb(236, 238, 238), M.Metal, 35, 0.5, 0.1, 55, 40),
+	entry("PlasticCrate", "Materials", "Block", "Structure", Vector3.new(2.5, 1.5, 2.5), rgb(46, 110, 190), M.SmoothPlastic, 8, 0.5, 0.1, 35, 50),
+	entry("TireStack", "Materials", "Block", "Structure", Vector3.new(3, 4, 3), rgb(28, 28, 30), M.Rubber, 90, 1, 0.7, 170, 140),
+	entry("SatelliteDish", "Materials", "Block", "Structure", Vector3.new(4, 4, 2), rgb(236, 238, 238), M.Metal, 22, 0.5, 0.1, 35, 0),
+	entry("PhoneBooth", "Materials", "Block", "Structure", Vector3.new(3, 7, 3), rgb(190, 36, 34), M.Metal, 150, 0.5, 0.1, 90, 100),
+	entry("Mailbox", "Materials", "Block", "Structure", Vector3.new(2, 4, 2), rgb(52, 98, 160), M.Metal, 55, 0.5, 0.1, 90, 40),
+	entry("TrafficLight", "Materials", "Block", "Structure", Vector3.new(1.5, 4, 1.5), rgb(44, 46, 44), M.Metal, 40, 0.5, 0.1, 55, 0, { Light = { Color = rgb(255, 190, 40), Face = "Front", Range = 24, Brightness = 3 } }),
+	entry("StopSign", "Materials", "Block", "Structure", Vector3.new(2.6, 7, 0.4), rgb(180, 48, 40), M.Metal, 22, 0.5, 0.1, 55, 0),
+	entry("OldBomb", "Materials", "Block", "Structure", Vector3.new(2.4, 2.4, 6), rgb(72, 84, 58), M.Metal, 140, 0.5, 0.1, 70, 0),
+	entry("Boiler", "Materials", "Block", "Structure", Vector3.new(3, 6, 3), rgb(150, 96, 60), M.CorrodedMetal, 180, 0.5, 0.1, 130, 220),
+	entry("Wheelbarrow", "Materials", "Block", "Structure", Vector3.new(3, 2.6, 5), rgb(60, 130, 80), M.Metal, 35, 0.5, 0.1, 60, 60),
+	entry("ShoppingCart", "Materials", "Block", "Structure", Vector3.new(2.6, 4, 4.3), rgb(190, 195, 200), M.Metal, 30, 0.5, 0.1, 60, 0),
+	entry("Suitcase", "Materials", "Block", "Structure", Vector3.new(3, 2.4, 1), rgb(134, 82, 48), M.Fabric, 12, 0.5, 0.1, 35, 30),
+	entry("HayBale", "Materials", "Block", "Structure", Vector3.new(4, 2, 2.5), rgb(222, 184, 88), M.Grass, 40, 0.8, 0.1, 70, 110),
+	entry("Dynamite", "Materials", "Block", "Structure", Vector3.new(1.5, 1, 2), rgb(214, 42, 34), M.SmoothPlastic, 10, 0.5, 0.1, 30, 10),
+	entry("Mattress", "Furniture", "Block", "Structure", Vector3.new(4, 1, 7), rgb(236, 238, 238), M.Fabric, 25, 0.7, 0.9, 120, 150),
+	entry("Fireplace", "Furniture", "Block", "Structure", Vector3.new(5, 5, 2), rgb(150, 72, 56), M.Brick, 300, 0.5, 0.1, 170, 0, { Light = { Color = rgb(255, 150, 50), Face = "Front", Range = 20, Brightness = 2 } }),
+	entry("ComputerMonitor", "Furniture", "Block", "Structure", Vector3.new(2.5, 2.8, 2.2), rgb(222, 212, 184), M.SmoothPlastic, 22, 0.5, 0.1, 25, 20),
+	entry("GrandfatherClock", "Furniture", "Block", "Structure", Vector3.new(2, 7, 1.6), rgb(98, 62, 38), M.Wood, 70, 0.5, 0.1, 50, 130),
+	entry("Jukebox", "Furniture", "Block", "Structure", Vector3.new(3, 5, 2), rgb(130, 50, 34), M.Wood, 130, 0.5, 0.1, 80, 150, { Light = { Color = rgb(255, 190, 60), Face = "Front", Range = 18, Brightness = 2 } }),
+	entry("ArcadeMachine", "Furniture", "Block", "Structure", Vector3.new(2.8, 6.2, 3), rgb(40, 40, 60), M.SmoothPlastic, 120, 0.5, 0.1, 75, 150, { Light = { Color = rgb(60, 220, 160), Face = "Front", Range = 18, Brightness = 2 } }),
+	entry("Grill", "Furniture", "Block", "Structure", Vector3.new(3, 3.5, 2), rgb(28, 28, 30), M.Metal, 45, 0.5, 0.1, 65, 20),
+	entry("Watermelon", "Fun", "Ball", "Structure", Vector3.new(2.5, 2.5, 2.5), rgb(52, 120, 50), M.SmoothPlastic, 15, 0.5, 0.3, 14, 30),
+	entry("GardenGnome", "Fun", "Block", "Structure", Vector3.new(1.6, 3, 1.6), rgb(52, 98, 160), M.SmoothPlastic, 20, 0.5, 0.1, 35, 15),
+	entry("RubberDuck", "Fun", "Block", "Structure", Vector3.new(2.4, 3, 3.6), rgb(255, 214, 40), M.SmoothPlastic, 10, 0.5, 0.8, 60, 260),
+	entry("GiantHotdog", "Fun", "Block", "Structure", Vector3.new(2.6, 1.8, 6), rgb(214, 156, 84), M.SmoothPlastic, 30, 0.5, 0.4, 45, 110),
+	entry("GiantBurger", "Fun", "Block", "Structure", Vector3.new(4, 3, 4), rgb(206, 144, 74), M.SmoothPlastic, 45, 0.5, 0.4, 55, 150),
+	entry("Cactus", "Fun", "Block", "Structure", Vector3.new(3, 6, 1.8), rgb(70, 140, 70), M.Grass, 35, 0.5, 0.1, 35, 60),
+	entry("ToyHorse", "Fun", "Block", "Structure", Vector3.new(1.8, 4.6, 5), rgb(236, 226, 206), M.Wood, 40, 0.5, 0.1, 55, 110),
+	entry("RedBalloon", "Fun", "Block", "Structure", Vector3.new(2.4, 3.8, 2.4), rgb(230, 44, 44), M.SmoothPlastic, 1, 0.5, 0.8, 6, 60, { Lift = 60 }),
+	entry("HeartBalloon", "Fun", "Block", "Structure", Vector3.new(2.8, 3.8, 1.6), rgb(255, 90, 160), M.SmoothPlastic, 1, 0.5, 0.8, 6, 60, { Lift = 60 }),
+	entry("BalloonBunch", "Fun", "Block", "Structure", Vector3.new(4, 6, 3.8), rgb(255, 214, 60), M.SmoothPlastic, 4, 0.5, 0.8, 10, 200, { Lift = 240 }),
+	entry("DiscoBall", "Fun", "Block", "Structure", Vector3.new(2.6, 3, 2.6), rgb(200, 210, 225), M.Metal, 20, 0.5, 0.1, 25, 0, { Light = { Color = rgb(255, 110, 220), Face = "Top", Range = 26, Brightness = 3 } }),
+	entry("GiantEgg", "Fun", "Block", "Structure", Vector3.new(2.6, 3.2, 2.6), rgb(250, 236, 214), M.SmoothPlastic, 12, 0.5, 0.1, 8, 40),
+	entry("Flamingo", "Fun", "Block", "Structure", Vector3.new(1.3, 5, 3.2), rgb(255, 110, 160), M.SmoothPlastic, 8, 0.5, 0.1, 30, 30),
+	entry("Pumpkin", "Fun", "Block", "Structure", Vector3.new(2.8, 2.6, 2.8), rgb(238, 122, 30), M.SmoothPlastic, 18, 0.5, 0.1, 16, 40),
+	entry("Coffin", "Fun", "Block", "Structure", Vector3.new(3, 2, 8), rgb(98, 62, 38), M.Wood, 80, 0.5, 0.1, 65, 260),
+	entry("ChickenStatue", "Fun", "Block", "Structure", Vector3.new(2.2, 4.2, 3.6), rgb(236, 238, 238), M.SmoothPlastic, 25, 0.5, 0.1, 40, 60),
+	entry("TeddyBear", "Fun", "Block", "Structure", Vector3.new(3, 3.6, 2.2), rgb(160, 104, 60), M.Fabric, 12, 0.5, 0.6, 90, 50),
+	entry("TopHat", "Fun", "Block", "Structure", Vector3.new(3, 2, 3), rgb(28, 28, 30), M.Fabric, 6, 0.5, 0.1, 40, 20),
+	entry("SoccerBall", "Fun", "Ball", "Structure", Vector3.new(2.6, 2.6, 2.6), rgb(236, 238, 238), M.SmoothPlastic, 4, 0.5, 0.9, 60, 90),
+	entry("GiantMug", "Fun", "Block", "Structure", Vector3.new(3.2, 3, 2.6), rgb(236, 238, 238), M.SmoothPlastic, 35, 0.5, 0.1, 22, 40),
+	entry("GiantBanana", "Fun", "Block", "Structure", Vector3.new(1, 2.3, 6), rgb(255, 220, 60), M.SmoothPlastic, 18, 0.15, 0.1, 40, 60),
+	entry("Skull", "Fun", "Block", "Structure", Vector3.new(2.4, 3, 2.6), rgb(232, 224, 200), M.SmoothPlastic, 22, 0.5, 0.1, 50, 20),
 } :: { Entry }
 
 -- PROVISÓRIO: o que explode, e com que força. Todo motor pega fogo antes; o resto estoura quase na hora.
@@ -216,6 +302,15 @@ local BLASTS: { [string]: Blast } = {
 	GasCylinder = { Radius = 22, Power = 160, Fuse = 0.8 },
 	FuelBarrel = { Radius = 24, Power = 180, Fuse = 0.6 },
 	FireworkBox = { Radius = 18, Power = 80, Fuse = 0.6, IsFirework = true },
+	HamsterMotor = { Radius = 7, Power = 40, Fuse = 3 },
+	BlenderMotor = { Radius = 8, Power = 45, Fuse = 3 },
+	TrainEngine = { Radius = 26, Power = 200, Fuse = 3 },
+	FireExtinguisher = { Radius = 9, Power = 45, Fuse = 1 },
+	FuelTank = { Radius = 22, Power = 160, Fuse = 1.5 },
+	GasCan = { Radius = 15, Power = 95, Fuse = 0.8 },
+	PropaneTank = { Radius = 20, Power = 140, Fuse = 0.8 },
+	OldBomb = { Radius = 32, Power = 260, Fuse = 0.5 },
+	Dynamite = { Radius = 18, Power = 140, Fuse = 0.4, IsTriggered = true },
 }
 
 local byId: { [string]: Entry } = {}

@@ -167,6 +167,60 @@ function ScrapTest.run(tools: Tools)
 		assert(humanoid().Health > 0, "morreu na volta")
 	end)
 
+	tools.Test("dinamite: a tecla G estoura, e o carro acaba em pedaços", function()
+		launch("ready3")
+		local dynamite = vehicle:FindFirstChild("Dynamite")
+		assert(dynamite, "sem dinamite")
+		put(60, 0, 60)
+		task.wait(0.4)
+		hold(Enum.KeyCode.G, 0.1)
+		tools.WaitUntil("explosão", 2, function()
+			return (counts.Explosion or 0) > 0
+		end)
+		local bent = 0
+		for _, part in vehicle:GetChildren() do
+			bent += if ((part:GetAttribute("Darkening") :: number?) or 0) > 0 then 1 else 0
+		end
+		tools.WaitUntil("piloto ejetado", 4, function()
+			return (counts.Eject or 0) > 0
+		end)
+		local frames, started = 0, os.clock()
+		while os.clock() - started < 1.5 do
+			task.wait()
+			frames += 1
+		end
+		log(string.format("durante a explosão: %.0f quadros por segundo", frames / 1.5))
+		local welds = 0
+		for _, item in vehicle:GetDescendants() do
+			welds += if item:IsA("WeldConstraint") then 1 else 0
+		end
+		log(string.format("dinamite: %d explosões, %d peças amassadas, %d peças e %d soldas no fim", counts.Explosion, bent, #vehicle:GetChildren(), welds))
+		assert(counts.Explosion >= 3, "faltou a reação em cadeia")
+		assert(welds == 0, "o carro não se desmontou inteiro")
+		assert(#vehicle:GetChildren() >= 5, "sobraram poucos destroços")
+		task.wait(6)
+		stop()
+	end)
+
+	tools.Test("balões: aliviam o carro sem tirá-lo do chão", function()
+		tools.Request("LoadCar", "ready1")
+		tools.Request("PlacePiece", "BalloonBunch", CFrame.new(0, 10.35, -0.7), true)
+		tools.Request("PlacePiece", "BalloonBunch", CFrame.new(0, 16.35, -0.7), true)
+		tools.Request("StartTest", "Scrapyard")
+		vehicle = tools.Vehicle()
+		seat = vehicle:WaitForChild("DriverSeat")
+		task.wait(2)
+		local lift, height = 0, seat.Position.Y
+		for _, part in vehicle:GetChildren() do
+			lift += (part:GetAttribute("Lift") :: number?) or 0
+		end
+		task.wait(2)
+		log(string.format("balões: puxam %.0f de %.0f; o banco subiu %.2f", lift, seat.AssemblyMass, seat.Position.Y - height))
+		assert(lift > 200, "os balões não puxam")
+		assert(math.abs(seat.Position.Y - height) < 1, "o carro voou")
+		stop()
+	end)
+
 	tools.Test("martelo e prensa destroem o carro", function()
 		launch("ready1")
 		local press = ScrapyardConfig.Presses

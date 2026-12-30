@@ -10,7 +10,9 @@ local RunService = game:GetService("RunService")
 
 local ReplayTimeline = require(ReplicatedStorage.Shared.Replay.ReplayTimeline)
 
-export type Frame = { Time: number, Poses: { [BasePart]: CFrame }, Focus: Vector3 }
+-- Focus: o banco, ou o piloto ejetado. Wreck: o banco, ou onde ele se perdeu.
+-- Damage: quanto cada peça danificada já apanhou. Fires: peças pegando fogo.
+export type Frame = { Time: number, Poses: { [BasePart]: CFrame }, Focus: Vector3, Wreck: Vector3, Damage: { [BasePart]: number }, Fires: { [BasePart]: boolean } }
 export type Event = { Time: number, Kind: string, Data: any }
 -- Copies: objetos do cenário, copiados enquanto existiam. Catalogs: peça -> nome no catálogo.
 export type Clip = {
@@ -25,6 +27,7 @@ local FRAME_SECONDS = 1 / 30
 local REACH = 220
 local MAX_PARTS = 420
 local PROP_TAG = "ReplayProp"
+local FIRE_TAG = "OnFire"
 local JUMP = 60 -- studs entre dois quadros: o veículo foi levado para outro lugar, e a cena é outra
 local SPARE = 2 -- segundos guardados além do necessário
 
@@ -41,6 +44,7 @@ local peakWeight = 0
 local listeners: { (Clip) -> () } = {}
 
 -- O centro da cena: o banco, ou o piloto, se ele já não está mais no banco.
+local wreck = Vector3.zero
 local function findFocus(): Vector3?
 	local vehicles = workspace:FindFirstChild("TestVehicles")
 	local vehicle = if vehicles then vehicles:FindFirstChild(`Vehicle_{player.UserId}`) else nil
@@ -49,6 +53,7 @@ local function findFocus(): Vector3?
 	end
 	local core = vehicle.PrimaryPart
 	if core then
+		wreck = core.Position
 		return core.Position
 	end
 	local character = player.Character
@@ -57,6 +62,8 @@ end
 
 local function capture(now: number, focus: Vector3)
 	local poses: { [BasePart]: CFrame } = {}
+	local damage: { [BasePart]: number } = {}
+	local fires: { [BasePart]: boolean } = {}
 	local count = 0
 	local function add(part: BasePart)
 		if count < MAX_PARTS and (part.Position - focus).Magnitude < REACH then
@@ -78,6 +85,8 @@ local function capture(now: number, focus: Vector3)
 		for _, part in vehicle:GetChildren() do
 			if part:IsA("BasePart") then
 				catalogs[part] = catalogs[part] or part.Name
+				damage[part] = part:GetAttribute("Darkening") :: number?
+				fires[part] = if CollectionService:HasTag(part, FIRE_TAG) then true else nil
 				add(part)
 			end
 		end
@@ -92,7 +101,7 @@ local function capture(now: number, focus: Vector3)
 			add(part)
 		end
 	end
-	table.insert(frames, { Time = now, Poses = poses, Focus = focus })
+	table.insert(frames, { Time = now, Poses = poses, Focus = focus, Wreck = wreck, Damage = damage, Fires = fires })
 end
 
 local function trim(now: number)

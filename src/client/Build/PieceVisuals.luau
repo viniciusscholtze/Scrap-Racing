@@ -10,6 +10,8 @@ local PieceShapes = require(ReplicatedStorage.Shared.Build.PieceShapes)
 
 local BURNT = Color3.fromRGB(25, 22, 20)
 local FOLDER = "Visual"
+local BEND = math.rad(45) -- quanto cada pedaço entorta, no máximo do dano
+local SQUASH = 0.45 -- quanto encolhe
 
 local PieceVisuals = {}
 
@@ -34,6 +36,21 @@ local function createShape(shape: PieceShapes.Shape): BasePart
 	return part
 end
 
+-- Como um pedaço da peça fica depois de apanhar: torto, amassado e queimado. A mesma peça amassa sempre
+-- do mesmo jeito, para o replay mostrar o que se viu. É só visual: a colisão não muda.
+local function battered(shape: PieceShapes.Shape, index: number, damage: number): (CFrame, Vector3, Color3)
+	local random = Random.new(index * 7919)
+	local function turn(): number
+		return random:NextNumber(-1, 1) * BEND * damage
+	end
+	local cframe = shape.CFrame * CFrame.Angles(turn(), turn(), turn())
+	local function side(size: number): number
+		return size * (1 - random:NextNumber(0, 1) * SQUASH * damage)
+	end
+	local size = Vector3.new(side(shape.Size.X), side(shape.Size.Y), side(shape.Size.Z))
+	return cframe, size, shape.Color:Lerp(BURNT, damage)
+end
+
 export type Placed = { Catalog: string, CFrame: CFrame }
 
 -- Modelo parado, para as imagens do catálogo: uma peça só ou um carro inteiro.
@@ -50,6 +67,19 @@ function PieceVisuals.createModel(pieces: { Placed }): Model
 	return model
 end
 
+-- Amassa um modelo de uma peça só, feito por createModel. É o que o replay usa.
+function PieceVisuals.batter(model: Model, catalog: string, damage: number)
+	local pivot = model:GetPivot()
+	local parts = model:GetChildren()
+	for index, shape in PieceShapes.get(catalog) or {} do
+		local part = parts[index]
+		if part and part:IsA("BasePart") then
+			local cframe, size, color = battered(shape, index, damage)
+			part.CFrame, part.Size, part.Color = pivot * cframe, size, color
+		end
+	end
+end
+
 function PieceVisuals.dress(base: BasePart)
 	local shapes = PieceShapes.get(base:GetAttribute("CatalogId") :: string)
 	if not shapes or base:FindFirstChild(FOLDER) then
@@ -57,7 +87,7 @@ function PieceVisuals.dress(base: BasePart)
 	end
 	local folder = Instance.new("Folder")
 	folder.Name = FOLDER
-	local parts = {}
+	local parts, welds = {}, {}
 	for index, shape in shapes do
 		local part = createShape(shape)
 		part.CFrame = base.CFrame * shape.CFrame
@@ -68,15 +98,15 @@ function PieceVisuals.dress(base: BasePart)
 		weld.C0 = shape.CFrame
 		weld.Parent = part
 		part.Parent = folder
-		parts[index] = part
+		parts[index], welds[index] = part, weld
 	end
 	folder.Parent = base
 	base.Transparency = 1
-	-- A batida escurece a peça (DamageService).
+	-- A batida escurece e amassa a peça (DamageService).
 	base:GetAttributeChangedSignal("Darkening"):Connect(function()
 		local darkening = (base:GetAttribute("Darkening") :: number?) or 0
 		for index, part in parts do
-			part.Color = shapes[index].Color:Lerp(BURNT, darkening)
+			welds[index].C0, part.Size, part.Color = battered(shapes[index], index, darkening)
 		end
 	end)
 end

@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local BuildConfig = require(ReplicatedStorage.Shared.Config.BuildConfig)
 local ServerNet = require(script.Parent.Parent.Net.ServerNet)
 local ScrapyardBuilder = require(script.Parent.Parent.World.ScrapyardBuilder)
+local DamageService = require(script.Parent.DamageService)
 local VehicleService = require(script.Parent.VehicleService)
 
 type Place = "Land" | "Water" | "Hill" | "Scrapyard"
@@ -53,10 +54,22 @@ local function stopTest(player: Player): (boolean, any)
 	return true, nil
 end
 
+-- Vale no teste e na corrida.
+local function detonate(player: Player): (boolean, any)
+	local vehicle = VehicleService.get(player)
+	if not vehicle then
+		return false, "NotTesting"
+	elseif DamageService.detonate(vehicle) == 0 then
+		return false, "NoDynamite"
+	end
+	return true, nil
+end
+
 function TestDriveService.start(rampTopCFrame: CFrame, hillTopCFrame: CFrame)
 	rampTop, hillTop = rampTopCFrame, hillTopCFrame
 	ServerNet.handle("StartTest", startTest)
 	ServerNet.handle("StopTest", stopTest)
+	ServerNet.handle("Detonate", detonate)
 end
 
 return TestDriveService

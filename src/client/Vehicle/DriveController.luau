@@ -13,9 +13,12 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local DriveModel = require(ReplicatedStorage.Shared.Vehicle.DriveModel)
+local PartCatalog = require(ReplicatedStorage.Shared.Config.PartCatalog)
 local Texts = require(ReplicatedStorage.Shared.Config.Texts)
 local VehicleConfig = require(ReplicatedStorage.Shared.Config.VehicleConfig)
+local Balloons = require(script.Parent.Balloons)
 local ChaseCamera = require(script.Parent.ChaseCamera)
+local ClientNet = require(script.Parent.Parent.Net.ClientNet)
 local DriveUI = require(script.Parent.Parent.UI.DriveUI)
 local OwnPlot = require(script.Parent.Parent.Build.OwnPlot)
 local Pointer = require(script.Parent.Parent.Build.Pointer)
@@ -24,6 +27,7 @@ local Thrusters = require(script.Parent.Thrusters)
 local WaterForces = require(script.Parent.WaterForces)
 local WheelGrip = require(script.Parent.WheelGrip)
 
+local DETONATE_KEY = Enum.KeyCode.G
 local HOLD_SEAT = "HoldSeat"
 local MAX_STEP = 1 / 20 -- numa travada, evita um empurrão gigante de uma vez
 local HOLD_SEAT_PRIORITY = Enum.ContextActionPriority.High.Value + 100
@@ -175,11 +179,22 @@ local function holdSeat(isDriving: boolean)
 	end
 end
 
+local function hasDynamite(vehicle: Model): boolean
+	for _, part in vehicle:GetChildren() do
+		local entry = PartCatalog.get(part.Name)
+		if entry and entry.Blast and entry.Blast.IsTriggered then
+			return true
+		end
+	end
+	return false
+end
+
 local function drive(vehicle: Model): () -> ()
 	local axles = getAxles(vehicle)
 	local localForward = vehicle:GetAttribute("Forward") :: Vector3
 	local controls = DriveModel.neutral()
 	local wasDriving = false
+	local wasDetonating = false
 
 	local function getForward(): Vector3
 		local core = vehicle.PrimaryPart
@@ -218,13 +233,23 @@ local function drive(vehicle: Model): () -> ()
 		WaterForces.apply(vehicle, getForward(), step)
 		applyHillDrag(vehicle, step)
 		applyBoost(vehicle, step)
+		Balloons.apply(vehicle, step)
+		-- Vale até com o piloto no ar: a dinamite não depende do banco.
+		local dynamite = hasDynamite(vehicle)
+		local isTyping = UserInputService:GetFocusedTextBox() ~= nil
+		local isDetonating = not ReplayState.isPlaying and (ui:isPressed("detonate") or (not isTyping and isKeyDown(DETONATE_KEY)))
+		if isDetonating and not wasDetonating and dynamite then
+			task.spawn(ClientNet.request, "Detonate")
+		end
+		wasDetonating = isDetonating
 		WheelGrip.update(vehicle)
 		ui:render(
 			speed,
 			(vehicle:GetAttribute("Condition") :: number?) or 0,
 			findWarning(vehicle, isSeated, axles),
 			Pointer.isTouch(),
-			distanceRun(vehicle)
+			distanceRun(vehicle),
+			dynamite
 		)
 	end)
 	return function()

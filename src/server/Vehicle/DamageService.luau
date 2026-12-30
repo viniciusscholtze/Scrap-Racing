@@ -20,7 +20,8 @@ local VehicleAssembler = require(script.Parent.VehicleAssembler)
 type Vehicle = VehicleAssembler.Vehicle
 type Amounts = { [string]: number }
 -- Fires: quando explode cada peça que está pegando fogo.
-type Watch = { Detector: ImpactModel.Detector, Owner: number, Fires: { [string]: number } }
+-- Finale: quando e onde é a última explosão de um veículo que perdeu o banco.
+type Watch = { Detector: ImpactModel.Detector, Owner: number, Fires: { [string]: number }, Finale: { At: number, Position: Vector3 }? }
 
 local MAX_DARKENING = 0.7
 local FIRE_TAG = "OnFire" -- o fogo aparece no aparelho de cada um (EffectsController)
@@ -83,12 +84,36 @@ local function loseDriver(core: BasePart)
 	end
 end
 
+-- O veículo perdeu o banco: tudo o que sobrou se solta, e o que explode acende. Devolve as peças soltas.
+local function fallApart(vehicle: Vehicle, watch: Watch, position: Vector3): { BasePart }
+	local config = VehicleConfig.Blast
+	local loose: { BasePart } = {}
+	local hasBlast = false
+	for id, part in vehicle.Parts do
+		if not part.Parent then
+			continue
+		end
+		if breakConnections(vehicle, id) then
+			table.insert(loose, part)
+		end
+		if vehicle.Pieces[id].Entry.Blast then
+			hasBlast = true
+			ignite(watch, part, id, VehicleConfig.Finale.Delay + random:NextNumber(config.ChainMin, config.ChainMax * 3))
+		end
+	end
+	if hasBlast then
+		watch.Finale = { At = os.clock() + VehicleConfig.Finale.Delay, Position = position }
+	end
+	return loose
+end
+
 -- isChain: o dano veio de uma explosão, e o que pegar fogo estoura quase na hora.
 local function hurt(vehicle: Vehicle, watch: Watch, amounts: Amounts, position: Vector3, strength: number, isChain: boolean)
 	local config = VehicleConfig.Blast
 	local loose: { BasePart } = {}
 	local shattered: { { Catalog: string, CFrame: CFrame } } = {}
 	local lost: { string } = {}
+	local wreckedAt: Vector3? = nil
 	for id, amount in amounts do
 		local part = vehicle.Parts[id]
 		if not part.Parent or amount <= 0 then
@@ -96,6 +121,12 @@ local function hurt(vehicle: Vehicle, watch: Watch, amounts: Amounts, position: 
 		end
 		local entry = vehicle.Pieces[id].Entry
 		local health = math.max(0, vehicle.Health[id] - amount / entry.Strength)
+		if isChain and not entry.Blast and id ~= vehicle.CoreId then
+			local floor = if vehicle.Health[id] > config.SurviveHealth
+				then config.SurviveHealth
+				else vehicle.Health[id] - config.WreckDamage
+			health = math.max(health, floor)
+		end
 		vehicle.Health[id] = health
 		if health <= VehicleConfig.Damage.DetachHealth and breakConnections(vehicle, id) then
 			table.insert(lost, entry.Id)
@@ -105,6 +136,7 @@ local function hurt(vehicle: Vehicle, watch: Watch, amounts: Amounts, position: 
 		end
 		if id == vehicle.CoreId and health <= VehicleConfig.Damage.DetachHealth then
 			table.insert(shattered, { Catalog = entry.Id, CFrame = part.CFrame })
+			wreckedAt = part.Position
 			loseDriver(part)
 		elseif entry.Blast and health <= config.IgniteHealth then
 			local fuse = if isChain or health <= 0
@@ -118,6 +150,9 @@ local function hurt(vehicle: Vehicle, watch: Watch, amounts: Amounts, position: 
 		else
 			showDamage(vehicle, id)
 		end
+	end
+	if wreckedAt then
+		loose = fallApart(vehicle, watch, wreckedAt)
 	end
 	VehicleAssembler.updateDrivetrain(vehicle)
 	EffectNet.crash({
@@ -200,8 +235,22 @@ function DamageService.onBlast(listener: (Vector3, PartCatalog.Blast) -> ())
 	table.insert(blastListeners, listener)
 end
 
+-- Acende toda a dinamite do veículo, presa ou solta. Devolve quantas eram.
+function DamageService.detonate(vehicle: Vehicle): number
+	local watch = watched[vehicle]
+	local count = 0
+	for id, part in if watch then vehicle.Parts else {} do
+		local blast = vehicle.Pieces[id].Entry.Blast
+		if part.Parent and blast and blast.IsTriggered then
+			ignite(watch, part, id, count * VehicleConfig.DetonateStep)
+			count += 1
+		end
+	end
+	return count
+end
+
 function DamageService.watch(vehicle: Vehicle, owner: number)
-	watched[vehicle] = { Detector = ImpactModel.newDetector(workspace.Gravity), Owner = owner, Fires = {} }
+	watched[vehicle] = { Detector = ImpactModel.newDetector(workspace.Gravity), Owner = owner, Fires = {}, Finale = nil }
 end
 
 function DamageService.unwatch(vehicle: Vehicle)
@@ -221,6 +270,14 @@ local function burn(vehicle: Vehicle, watch: Watch, now: number)
 			part:Destroy()
 			DamageService.explode(position, vehicle.Pieces[id].Entry.Blast :: PartCatalog.Blast, watch.Owner)
 		end
+	end
+end
+
+local function finish(watch: Watch, now: number)
+	local finale = watch.Finale
+	if finale and now >= finale.At then
+		watch.Finale = nil
+		DamageService.explode(finale.Position, VehicleConfig.Finale.Blast :: PartCatalog.Blast, watch.Owner)
 	end
 end
 
@@ -246,6 +303,7 @@ function DamageService.start()
 		for vehicle, watch in table.clone(watched) do
 			findImpact(vehicle, watch, now)
 			burn(vehicle, watch, now)
+			finish(watch, now)
 		end
 	end)
 end

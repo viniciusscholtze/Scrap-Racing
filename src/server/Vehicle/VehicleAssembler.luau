@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local BuildConfig = require(ReplicatedStorage.Shared.Config.BuildConfig)
 local BuildGeometry = require(ReplicatedStorage.Shared.Build.BuildGeometry)
 local ConnectionGraph = require(ReplicatedStorage.Shared.Build.ConnectionGraph)
+local LiftModel = require(ReplicatedStorage.Shared.Vehicle.LiftModel)
 local WheelModel = require(ReplicatedStorage.Shared.Vehicle.WheelModel)
 local PieceFactory = require(ReplicatedStorage.Shared.Build.PieceFactory)
 local VehicleConfig = require(ReplicatedStorage.Shared.Config.VehicleConfig)
@@ -94,6 +95,22 @@ local function updateGrip(vehicle: Vehicle, mass: number, wheels: number)
 	end
 end
 
+-- Quanto cada balão puxa para cima; quem aplica é o aparelho do piloto (Balloons).
+local function updateLift(vehicle: Vehicle, linked: { [string]: boolean }, mass: number)
+	local lifts, total = {}, 0
+	for id, piece in vehicle.Pieces do
+		if piece.Entry.Lift then
+			lifts[id] = piece.Entry.Lift * vehicle.Health[id]
+			total += if linked[id] then lifts[id] else 0
+		end
+	end
+	local share = LiftModel.share(total, mass)
+	for id, lift in lifts do
+		local entry = vehicle.Pieces[id].Entry
+		vehicle.Parts[id]:SetAttribute("Lift", if linked[id] then lift * share else entry.Mass * VehicleConfig.LooseLift)
+	end
+end
+
 -- Atualiza a força, o freio e a direção de cada eixo e hélice.
 -- Os valores chegam ao piloto por atributos.
 function VehicleAssembler.updateDrivetrain(vehicle: Vehicle)
@@ -113,6 +130,7 @@ function VehicleAssembler.updateDrivetrain(vehicle: Vehicle)
 	end
 	vehicle.ThrustAcceleration = thrust / mass
 	updateGrip(vehicle, mass, wheels)
+	updateLift(vehicle, linked, mass)
 	local axles = Drivetrain.compute(
 		vehicle.Pieces,
 		vehicle.Connections,

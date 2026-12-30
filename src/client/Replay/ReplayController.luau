@@ -14,6 +14,8 @@ local UserInputService = game:GetService("UserInputService")
 local ReplayTimeline = require(ReplicatedStorage.Shared.Replay.ReplayTimeline)
 local Texts = require(ReplicatedStorage.Shared.Config.Texts)
 local BlastVisuals = require(script.Parent.Parent.Effects.BlastVisuals)
+local CameraShake = require(script.Parent.Parent.Effects.CameraShake)
+local PieceFire = require(script.Parent.Parent.Effects.PieceFire)
 local PieceVisuals = require(script.Parent.Parent.Build.PieceVisuals)
 local ReplayUI = require(script.Parent.Parent.UI.ReplayUI)
 local Recorder = require(script.Parent.Recorder)
@@ -23,6 +25,7 @@ local KEY = Enum.KeyCode.P
 local BINDING = "Replay"
 local HIDE_SECONDS = 0.5 -- de quanto em quanto tempo procura o que esconder
 local FOCUS_SPEED = 20
+local CLEAR_OF_BLAST = 1.8 -- distância mínima da câmera, em raios da maior explosão
 local CORE_GUI = { Enum.CoreGuiType.PlayerList, Enum.CoreGuiType.Chat, Enum.CoreGuiType.Backpack, Enum.CoreGuiType.EmotesMenu, Enum.CoreGuiType.Health }
 
 local ReplayController = {}
@@ -42,12 +45,29 @@ local function refresh()
 end
 
 -- Cópias paradas de tudo o que aparece no clipe. move põe cada uma no lugar, ou a esconde.
-type Actor = { Move: (CFrame?) -> () }
+-- wear mostra o dano e o fogo da peça; só as do catálogo têm.
+type Actor = { Move: (CFrame?) -> (), Wear: ((damage: number, isBurning: boolean, speed: number) -> ())? }
 
 local function pieceActor(catalog: string, parent: Instance): Actor
 	local model = PieceVisuals.createModel({ { Catalog = catalog, CFrame = CFrame.identity } })
 	model.WorldPivot = CFrame.identity
+	local shown, burning = 0, false
 	return {
+		Wear = function(damage: number, isBurning: boolean, speed: number)
+			if damage ~= shown then
+				shown = damage
+				PieceVisuals.batter(model, catalog, damage)
+			end
+			local body = model:FindFirstChildWhichIsA("BasePart")
+			if isBurning ~= burning and body then
+				burning = isBurning
+				if isBurning then
+					PieceFire.light(body, model:GetExtentsSize().Magnitude, speed)
+				else
+					PieceFire.putOut(body)
+				end
+			end
+		end,
 		Move = function(cframe: CFrame?)
 			if cframe then
 				model:PivotTo(cframe)
@@ -218,7 +238,8 @@ local function hideInterface(): () -> ()
 end
 
 -- Põe as cópias onde estavam naquele instante, entre dois quadros gravados.
-local function pose(source: Recorder.Clip, actors: { [BasePart]: Actor }, time: number): Vector3
+local function pose(source: Recorder.Clip, actors: { [BasePart]: Actor }, moment: ReplayTimeline.Moment): Vector3
+	local time, speed = source.Peak + moment.Time, moment.Speed
 	local frames = source.Frames
 	local index = 1
 	while frames[index + 1] and frames[index + 1].Time <= time do
@@ -229,7 +250,14 @@ local function pose(source: Recorder.Clip, actors: { [BasePart]: Actor }, time: 
 	for part, actor in actors do
 		local from = now.Poses[part]
 		local to = after.Poses[part]
+		if from and actor.Wear then
+			actor.Wear(now.Damage[part] or 0, now.Fires[part] == true, speed)
+		end
 		actor.Move(if from and to then from:Lerp(to, alpha) else from)
+	end
+	-- A primeira câmera segue o piloto; as outras duas ficam com o que sobrou do veículo.
+	if moment.Camera ~= "Side" then
+		return now.Wreck:Lerp(after.Wreck, alpha)
 	end
 	return now.Focus:Lerp(after.Focus, alpha)
 end
@@ -265,6 +293,17 @@ local function clearView(focus: Vector3, offset: Vector3): Vector3
 	return if hit then hit.Position - offset.Unit * 1.5 else focus + offset
 end
 
+-- A maior explosão do clipe. A câmera fica fora dela, para a bola de fogo não tapar a tela.
+local function largestBlast(source: Recorder.Clip): number
+	local radius = 0
+	for _, event in source.Events do
+		if event.Kind == "Explosion" then
+			radius = math.max(radius, event.Data.Blast.Radius)
+		end
+	end
+	return radius
+end
+
 local function headingOf(source: Recorder.Clip): number
 	-- Para onde o veículo ia logo antes da batida; a câmera se arruma por isso.
 	local first, last = source.Frames[1].Focus, source.Frames[1].Focus
@@ -289,6 +328,7 @@ local function play(source: Recorder.Clip)
 	local updateHidden, showLive = hideLive()
 	local showInterface = hideInterface()
 	local heading = headingOf(source)
+	local nearest = largestBlast(source) * CLEAR_OF_BLAST
 	camera.CameraType = Enum.CameraType.Scriptable
 	ui:showHint(translate(if UserInputService.KeyboardEnabled then "replay.hint" else "replay.hintTouch"))
 
@@ -321,7 +361,7 @@ local function play(source: Recorder.Clip)
 		end
 		local time = source.Peak + moment.Time
 		updateHidden()
-		local target = pose(source, actors, time)
+		local target = pose(source, actors, moment)
 		if moment.Camera ~= lastCamera then
 			lastCamera = moment.Camera
 			BlastVisuals.clear()
@@ -331,6 +371,7 @@ local function play(source: Recorder.Clip)
 			if event.Time > lastTime and event.Time <= time then
 				if event.Kind == "Explosion" then
 					BlastVisuals.explode(event.Data, moment.Speed)
+					CameraShake.add(0.7)
 				elseif event.Kind == "Crash" then
 					BlastVisuals.crash(event.Data, moment.Speed)
 				end
@@ -338,7 +379,9 @@ local function play(source: Recorder.Clip)
 		end
 		lastTime = time
 		focus = focus:Lerp(target, 1 - math.exp(-FOCUS_SPEED * dt))
-		local from = clearView(focus + Vector3.new(0, 2, 0), cameraOffset(moment, heading))
+		local offset = cameraOffset(moment, heading)
+		offset *= math.max(1, nearest / offset.Magnitude)
+		local from = clearView(focus + Vector3.new(0, 2, 0), offset) + CameraShake.offset() * 0.4
 		camera.CameraType = Enum.CameraType.Scriptable
 		camera.CFrame = CFrame.lookAt(from, focus + Vector3.new(0, 1, 0))
 		camera.Focus = CFrame.new(focus)

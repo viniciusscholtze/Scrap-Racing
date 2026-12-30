@@ -40,7 +40,7 @@ Nada aqui é decisão aprovada. Quando você decidir, o valor vai para a configu
 | Tamanho da vaga | 40 × 40, altura 30 (studs) | `BuildConfig.PlotSize` |
 | Distância que o UNIR TUDO alcança | 2 studs | `BuildConfig.UnifyReach` |
 | Espaço entre a carroceria e o chão | 1 stud | `BuildConfig.GroundClearance` |
-| 93 peças: peso, atrito, elasticidade, resistência e força dos motores | ver arquivo | `PartCatalog.List` |
+| 173 peças (o documento mestre previa de 50 a 100; você pediu mais na 1.14): peso, atrito, elasticidade, resistência e força dos motores | ver arquivo | `PartCatalog.List` |
 | Espaços para carros salvos: 5, como na seção 7.1 | 5 | `BuildConfig.MaxSavedCars` |
 | Rampa de teste: 60 graus, descendo 72 studs e ficando plana aos poucos no fim | ver arquivo | `BuildConfig.TestRamp` |
 | Ângulo do volante, força do freio, velocidade de ré | ver arquivo | `VehicleConfig.Drive` |
@@ -122,6 +122,16 @@ O documento mestre não define estes pontos. Funcionam assim por enquanto, até 
 5. O replay só aparece para quem bateu, e nunca durante a corrida: só depois de terminar ou ser eliminado.
 6. As frases engraçadas são as que eu inventei, quatro para cada situação, em `Texts`.
 7. Os sons são os que vêm com o Roblox. Não há música nem som de motor ainda.
+
+## Regras que escolhi na 1.14
+
+1. Quando o banco se solta, o veículo inteiro se desmonta. Se ele levava motor ou explosivo, há uma última explosão, que também atinge quem está perto (`VehicleConfig.Finale`).
+2. As peças danificadas aparecem tortas e menores. É só visual: a colisão delas não muda.
+3. **G** estoura toda a dinamite do próprio carro, até a que já se soltou. Vale também na corrida. A dinamite conta no limite de 6 explosivos.
+4. Os balões sustentam, juntos, no máximo 60% do peso do veículo (`VehicleConfig.MaxLift`), porque os aviões foram retirados na 1.8.
+5. O clarão da explosão é fraco e não se repete em menos de 1,5 segundo, para não incomodar quem é sensível a luz piscando.
+
+As próximas ideias, tiradas do Garry's Mod, estão em `docs/ESTUDO_GARRYS_MOD.md`.
 
 ## Fase 7
 

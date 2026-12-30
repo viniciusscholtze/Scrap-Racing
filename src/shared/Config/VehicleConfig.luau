@@ -68,15 +68,34 @@ VehicleConfig.Blast = {
 	ChainMin = 0.15,
 	ChainMax = 0.45,
 	-- Velocidade que a explosão dá por ponto de força, e até quantas vezes o raio dela o empurrão alcança.
-	PushPerPower = 0.55,
+	PushPerPower = 0.75,
 	PushReach = 1.5,
 	Lift = 0.7, -- quanto o empurrão puxa para cima
 	-- Depois da explosão, o voo que ela causa não conta como batida.
 	GraceSeconds = 0.6,
+	-- Uma explosão arranca e entorta a peça, mas não a apaga de uma vez: resta esta fração de vida, para
+	-- ela sair voando. Depois que o veículo acabou, os destroços só sofrem a fração WreckDamage.
+	SurviveHealth = 0.12,
+	WreckDamage = 0.01,
 }
 
+-- O fim do veículo: quando o banco do motorista se solta, tudo se desmonta. Se ele levava algo que
+-- explode, há uma última explosão, e o que sobrou acende junto.
+VehicleConfig.Finale = {
+	Delay = 0.35, -- segundos entre perder o banco e a explosão
+	Blast = { Radius = 22, Power = 120, Fuse = 0 },
+}
+
+-- Dinamite: o piloto aperta uma tecla, e as bananas estouram uma depois da outra.
+VehicleConfig.DetonateStep = 0.12
+
+-- Balões: juntos, sustentam no máximo esta fração do peso do veículo. Assim ele fica leve, mas não voa.
+VehicleConfig.MaxLift = 0.6
+-- Um balão que se solta sobe devagar: quanto ele puxa, em vezes o próprio peso.
+VehicleConfig.LooseLift = 1.1
+
 -- O piloto que perde o banco voa e fica mole por este tempo.
-VehicleConfig.Eject = { Seconds = 3.5, Up = 70, Spin = 9, MaxCarried = 120 }
+VehicleConfig.Eject = { Seconds = 3.5, Up = 90, Spin = 13, MaxCarried = 120 }
 
 -- Faixas de impulso do ferro-velho: quanto aceleram por segundo.
 VehicleConfig.BoostAcceleration = 110

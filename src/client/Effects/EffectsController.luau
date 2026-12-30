@@ -17,13 +17,16 @@ local Recorder = require(script.Parent.Parent.Replay.Recorder)
 local ReplayState = require(script.Parent.Parent.Replay.ReplayState)
 local BlastVisuals = require(script.Parent.BlastVisuals)
 local CameraShake = require(script.Parent.CameraShake)
+local PieceFire = require(script.Parent.PieceFire)
+local ScreenPunch = require(script.Parent.ScreenPunch)
 local Sounds = require(script.Parent.Sounds)
 
 local FIRE_TAG = "OnFire"
 local SHAKE_REACH = 260
 -- As conexões quebradas chegam por outro caminho; sem esta espera, o empurrão levaria o carro inteiro.
 local PUSH_DELAY = 0.05
-local LOOSE_SPEED = 26
+local LOOSE_SPEED = 42
+local MAX_FLING = 130 -- velocidade máxima que uma explosão dá ao piloto mole
 local WRECKED = 0.25 -- fração do veículo que conta como perda total
 -- Quantas frases diferentes há para cada situação, em Texts.
 local LINES = { boom = 4, eject = 4, wreck = 4, lost = 4 }
@@ -46,6 +49,7 @@ local function shakeFrom(position: Vector3, power: number)
 	local near = 1 - (camera.CFrame.Position - position).Magnitude / SHAKE_REACH
 	if near > 0 then
 		CameraShake.add(power * near)
+		ScreenPunch.hit(power * near)
 	end
 end
 
@@ -68,6 +72,18 @@ local function pushVehicle(data: EffectTypes.Explosion)
 	end
 end
 
+-- O piloto que já está voando leva o empurrão também. Só ele: quem está de pé não é afetado.
+local function flingPilot(data: EffectTypes.Explosion)
+	local character = player.Character
+	local humanoid = if character then character:FindFirstChildOfClass("Humanoid") else nil
+	local root = if character then character:FindFirstChild("HumanoidRootPart") else nil
+	if not humanoid or not root or not root:IsA("BasePart") or humanoid:GetState() ~= Enum.HumanoidStateType.Physics then
+		return
+	end
+	local velocity = root.AssemblyLinearVelocity + BlastModel.push(data.Position, { CFrame = root.CFrame, Size = root.Size }, data.Blast)
+	root.AssemblyLinearVelocity = if velocity.Magnitude > MAX_FLING then velocity.Unit * MAX_FLING else velocity
+end
+
 local function onExplosion(data: EffectTypes.Explosion)
 	Recorder.event("Explosion", data)
 	if data.Owner == player.UserId then
@@ -75,6 +91,7 @@ local function onExplosion(data: EffectTypes.Explosion)
 		say("boom", 2)
 	end
 	task.delay(PUSH_DELAY, pushVehicle, data)
+	task.delay(PUSH_DELAY, flingPilot, data)
 	if not ReplayState.isPlaying then
 		BlastVisuals.explode(data, 1)
 		shakeFrom(data.Position, math.clamp(data.Blast.Power / 130, 0.5, 1))
@@ -155,25 +172,15 @@ local function onSlam(data: EffectTypes.Slam)
 end
 
 local function burn(part: Instance)
-	if not part:IsA("BasePart") or part:FindFirstChildOfClass("Fire") then
-		return
+	if part:IsA("BasePart") then
+		PieceFire.light(part, part.Size.Magnitude, 1)
 	end
-	local size = math.clamp(part.Size.Magnitude * 1.6, 4, 14)
-	local fire = Instance.new("Fire")
-	fire.Size = size
-	fire.Heat = 12
-	fire.Parent = part
-	local smoke = Instance.new("Smoke")
-	smoke.Color = Color3.fromRGB(40, 38, 36)
-	smoke.Opacity = 0.35
-	smoke.RiseVelocity = 8
-	smoke.Size = 1.5
-	smoke.Parent = part
 end
 
 function EffectsController.start()
 	ui = CrashUI.new()
 	CameraShake.start()
+	ScreenPunch.start()
 	CollectionService:GetInstanceAddedSignal(FIRE_TAG):Connect(burn)
 	local remote = ReplicatedStorage:WaitForChild(EffectTypes.RemoteName) :: RemoteEvent
 	local handlers: { [string]: (any) -> () } = { Explosion = onExplosion, Crash = onCrash, Eject = onEject, Slam = onSlam }

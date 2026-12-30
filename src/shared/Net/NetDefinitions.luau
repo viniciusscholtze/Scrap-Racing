@@ -84,6 +84,8 @@ local NetDefinitions: { [string]: Definition } = {
 	-- Onde testar: na rampa (padrão), no lago, na descida ou no ferro-velho.
 	StartTest = { Args = { optionalPlace }, Rate = 1, Burst = 3 },
 	StopTest = { Args = {}, Rate = 1, Burst = 3 },
+	-- Estoura a dinamite do próprio veículo.
+	Detonate = { Args = {}, Rate = 2, Burst = 3 },
 	-- Carros salvos. Salvar guarda a construção que está no servidor; por isso não leva nada.
 	ListCars = { Args = {}, Rate = 1, Burst = 3 },
 	SaveCar = { Args = {}, Rate = 1, Burst = 3 },
