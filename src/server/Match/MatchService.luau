@@ -13,6 +13,8 @@ local BuildService = require(script.Parent.Parent.Build.BuildService)
 local BuildState = require(script.Parent.Parent.Build.BuildState)
 local ServerNet = require(script.Parent.Parent.Net.ServerNet)
 local VehicleService = require(script.Parent.Parent.Vehicle.VehicleService)
+local Courses = require(script.Parent.Courses)
+local EventDirector = require(script.Parent.EventDirector)
 local MatchModes = require(script.Parent.MatchModes)
 local RaceReferee = require(script.Parent.RaceReferee)
 
@@ -31,6 +33,10 @@ local queue: { Player } = {}
 local participants: { Player } = {}
 local mode: MatchModes.Mode = MatchModes.Motorized
 local referee: RaceReferee.RaceReferee? = nil
+local course: Courses.Course
+local events: EventDirector.EventDirector? = nil
+local lastCourse: { [string]: string } = {} -- modo -> lugar da última corrida
+local random = Random.new()
 
 local function setPhase(newPhase: Phase, seconds: number?)
 	phase = newPhase
@@ -60,6 +66,33 @@ local function setMode(id: string)
 	mode = MatchModes[id]
 	board:SetAttribute("Mode", id)
 	board:SetAttribute("Attempts", mode.Attempts)
+end
+
+-- Só o servidor do arquivo de teste escreve estes atributos; um jogador não consegue.
+local function forTests(name: string): any
+	return if RunService:IsStudio() then board:GetAttribute(`Test{name}`) else nil
+end
+
+-- Sorteia o lugar da corrida, sem repetir o anterior, e o monta. A primeira de cada modo é no primeiro da lista.
+local function prepareCourse()
+	local options = {}
+	for _, id in mode.Courses do
+		if id ~= lastCourse[mode.Id] or #mode.Courses == 1 then
+			table.insert(options, id)
+		end
+	end
+	local id = forTests("Course") or if lastCourse[mode.Id] then options[random:NextInteger(1, #options)] else options[1]
+	if not table.find(mode.Courses, id) then
+		id = options[1]
+	end
+	lastCourse[mode.Id] = id
+	course = Courses.create(id, forTests("Seed") or random:NextInteger(1, 1000000))
+	course.build()
+	local length = course.Track.Finish - course.Track.StartLine
+	board:SetAttribute("RaceLength", length)
+	board:SetAttribute("Laps", course.Laps)
+	board:SetAttribute("LapLength", length / course.Laps)
+	board:SetAttribute("Course", id)
 end
 
 -- Espera a fase acabar, ou shouldStop avisar que não há mais o que esperar.
@@ -108,6 +141,7 @@ local function gather()
 end
 
 local function build()
+	prepareCourse()
 	setPhase("Building", MatchConfig.Seconds.Building)
 	countPlayers()
 	for _, player in participants do
@@ -132,7 +166,7 @@ local function lineUp(judge: RaceReferee.RaceReferee, racers: { Player }, builds
 			continue
 		end
 		local isReady = VehicleService.launch(player, "Race", function(_, lowest)
-			return mode.gridSlot(index) * CFrame.new(0, mode.Clearance - lowest, 0)
+			return course.gridSlot(index) * CFrame.new(0, course.Clearance - lowest, 0)
 		end, { State = builds[player], IsHeld = true, IsUnpowered = mode.IsMotorless })
 		local vehicle = VehicleService.get(player)
 		judge:add(player, if isReady and vehicle then vehicle.Parts[vehicle.CoreId].Position else nil)
@@ -175,8 +209,23 @@ end
 
 -- Uma largada, até o último chegar ou ser eliminado.
 local function runAttempt(racers: { Player }, builds: Builds): RaceReferee.RaceReferee
-	local judge = RaceReferee.new(mode.Track, os.clock())
+	local judge = RaceReferee.new(course.Track, os.clock())
 	local isLeaving: { [Player]: boolean } = {}
+	if events then
+		events.clear()
+	end
+	local director = EventDirector.new(course, board, function()
+		local cores = {}
+		for _, player in racers do
+			local vehicle = VehicleService.get(player)
+			local core = if vehicle then vehicle.Parts[vehicle.CoreId] else nil
+			if core and core.Parent and judge.racers[player].Status == "Racing" then
+				table.insert(cores, core)
+			end
+		end
+		return cores
+	end, forTests("Event"))
+	events = director
 	setPhase("Countdown", MatchConfig.Seconds.Countdown)
 	lineUp(judge, racers, builds)
 	referee = judge
@@ -194,6 +243,7 @@ local function runAttempt(racers: { Player }, builds: Builds): RaceReferee.RaceR
 	end
 	setPhase("Racing")
 	board:SetAttribute("StartedAt", workspace:GetServerTimeNow())
+	director.start()
 	local nextPublish = 0
 	while not judge:isOver() do
 		RunService.Heartbeat:Wait()
@@ -213,6 +263,7 @@ local function runAttempt(racers: { Player }, builds: Builds): RaceReferee.RaceR
 			publishRacers(judge, isLeaving)
 		end
 	end
+	director.stop()
 	publishRacers(judge, isLeaving)
 	-- A folga dá tempo de o último veículo sair antes de outra largada.
 	task.wait(MatchConfig.Seconds.Leaving + LEAVING_SLACK)
@@ -264,6 +315,10 @@ end
 -- Devolve todos à oficina. Também limpa uma partida que falhou no meio.
 local function endMatch(racers: { Player })
 	referee = nil
+	if events then
+		events.clear()
+		events = nil
+	end
 	VehicleService.reserveHill(false)
 	for _, player in racers do
 		BuildService.setMotorless(player, false)

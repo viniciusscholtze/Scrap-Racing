@@ -5,13 +5,14 @@ local FILES = {
 	explosion = "rbxasset://sounds/impact_explosion_03.mp3",
 	thud = "rbxasset://sounds/action_jump_land.mp3",
 	ouch = "rbxasset://sounds/ouch.ogg",
+	alarm = "rbxasset://sounds/volume_slider.ogg",
 }
 local MAX_SECONDS = 12
 
 local Sounds = {}
 
 -- pitch: 1 é o normal; menor é mais grave e mais lento.
-function Sounds.play(id: "explosion" | "thud" | "ouch", position: Vector3, volume: number, pitch: number)
+function Sounds.play(id: "explosion" | "thud" | "ouch" | "alarm", position: Vector3, volume: number, pitch: number)
 	local anchor = Instance.new("Attachment")
 	anchor.WorldPosition = position
 	anchor.Parent = workspace.Terrain

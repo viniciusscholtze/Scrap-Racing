@@ -12,9 +12,10 @@ local ScrapyardConfig = require(ReplicatedStorage.Shared.Config.ScrapyardConfig)
 local VehicleConfig = require(ReplicatedStorage.Shared.Config.VehicleConfig)
 local DamageService = require(script.Parent.Parent.Vehicle.DamageService)
 
-type Barrel = { Home: CFrame, Part: BasePart?, IsLit: boolean, BackAt: number }
+-- Group: objetos de uma corrida. Não voltam depois de destruídos, e saem todos juntos no fim (clear).
+type Barrel = { Home: CFrame, Part: BasePart?, IsLit: boolean, BackAt: number, Group: string? }
 type Box = { Catalog: string, Home: CFrame }
-type Pile = { Boxes: { Box }, Parts: { BasePart }, BrokenSince: number? }
+type Pile = { Boxes: { Box }, Parts: { BasePart }, BrokenSince: number?, Group: string? }
 
 local PROP_TAG = "ReplayProp" -- o replay grava o que tiver esta etiqueta
 local CHECK_SECONDS = 1
@@ -98,17 +99,40 @@ local function stack(pile: Pile)
 	end
 end
 
-function PropService.addBarrel(ground: CFrame)
+function PropService.addBarrel(ground: CFrame, group: string?)
 	local entry = assert(PartCatalog.get("FuelBarrel"))
-	local barrel: Barrel = { Home = ground * CFrame.new(0, entry.Size.Y / 2, 0), Part = nil, IsLit = false, BackAt = 0 }
+	local barrel: Barrel = { Home = ground * CFrame.new(0, entry.Size.Y / 2, 0), Part = nil, IsLit = false, BackAt = 0, Group = group }
 	table.insert(barrels, barrel)
 	fill(barrel)
 end
 
-function PropService.addPile(boxes: { Box })
-	local pile: Pile = { Boxes = boxes, Parts = {}, BrokenSince = nil }
+function PropService.addPile(boxes: { Box }, group: string?)
+	local pile: Pile = { Boxes = boxes, Parts = {}, BrokenSince = nil, Group = group }
 	table.insert(piles, pile)
 	stack(pile)
+end
+
+-- Tira do mundo todos os objetos de uma corrida.
+function PropService.clear(group: string)
+	for index = #barrels, 1, -1 do
+		local barrel = barrels[index]
+		if barrel.Group == group then
+			local part = barrel.Part
+			barrel.Part = nil -- um barril aceso não explode mais
+			if part then
+				part:Destroy()
+			end
+			table.remove(barrels, index)
+		end
+	end
+	for index = #piles, 1, -1 do
+		if piles[index].Group == group then
+			for _, part in piles[index].Parts do
+				part:Destroy()
+			end
+			table.remove(piles, index)
+		end
+	end
 end
 
 local function onBlast(position: Vector3, blast: PartCatalog.Blast)
@@ -152,6 +176,9 @@ local function restore()
 	local now = os.clock()
 	for _, barrel in barrels do
 		local part = barrel.Part
+		if barrel.Group then
+			continue
+		end
 		if part and not part.Parent then
 			barrel.Part = nil -- caiu para fora do mundo
 		elseif part and not barrel.IsLit and (part.Position - barrel.Home.Position).Magnitude > MOVED and not isVehicleNear(barrel.Home.Position) then
@@ -163,7 +190,9 @@ local function restore()
 		end
 	end
 	for _, pile in piles do
-		if not isBroken(pile) then
+		if pile.Group then
+			continue
+		elseif not isBroken(pile) then
 			pile.BrokenSince = nil
 		elseif not pile.BrokenSince then
 			pile.BrokenSince = now

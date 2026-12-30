@@ -47,7 +47,7 @@ MatchConfig.ScrapCart = {
 	RestHeight = 20, -- até esta altura acima do campo conta como plano
 }
 
--- PROVISÓRIO: pista de teste das corridas. Os mapas de verdade são da Fase 7.
+-- PROVISÓRIO: a pista do campo, um dos lugares da corrida com motor. A do ferro-velho está em ScrapRaceConfig.
 MatchConfig.Track = {
 	Height = 1, -- acima do campo
 	Width = 190,
@@ -86,6 +86,8 @@ MatchConfig.Track = {
 		{ At = 7700, Side = 0 },
 	},
 	BarrierSize = Vector3.new(34, 8, 4),
+	-- Onde um evento pode acontecer: em retas, longe das muretas e dos barris.
+	EventZones = { 3750, 5150, 6450 },
 	-- Barris que explodem, em trios: sempre sobra um lado livre, também ao lado das muretas.
 	Barrels = {
 		{ At = 1250, Side = 5 },

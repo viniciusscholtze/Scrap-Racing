@@ -2,6 +2,19 @@
 
 O que você precisa testar em cada versão. Diga quais fez e se deram certo; a situação só muda com a sua resposta.
 
+## v1.15: corrida no ferro-velho
+
+| Nº | O que fazer | O que deve acontecer | Situação |
+|---|---|---|---|
+| 1 | Com o **Carro pronto** na vaga, clique em **JOGAR CORRIDA** e em **PULAR ESPERA** | O quadro à esquerda mostra **Pista do ferro-velho**, e a largada é em uma pista cercada de sucata | Pendente |
+| 2 | Corra as três voltas | O quadro mostra **Volta: 1 de 3**, e cada volta passa por martelos, prensas, barris, impulsos e carros velhos. Sempre há por onde passar | Pendente |
+| 3 | Procure a seta amarela e entre no **atalho** | Ele é estreito, com impulso e uma prensa no meio. A distância que falta continua diminuindo | Pendente |
+| 4 | Continue correndo até aparecer **CUIDADO!** | O chão pisca em vermelho em um trecho. Uns 7 segundos depois, cai uma torre, chove sucata ou a pista explode | Pendente |
+| 5 | Passe pelo mesmo trecho na volta seguinte | A torre ou a sucata que caiu continua lá, com passagem de um lado | Pendente |
+| 6 | Clique em **JOGAR DE NOVO** e corra outra vez | Desta vez a corrida é na **Pista do campo**. Na seguinte, volta ao ferro-velho, com outro traçado | Pendente |
+| 7 | Se tiver sorte, veja o evento raro | **CHUVA DE PATOS!** Acontece em cerca de 1 a cada 7 corridas | Pendente |
+| 8 | Diga se a corrida está longa, curta ou boa, e se há perigos demais ou de menos | Os valores são provisórios e fáceis de mudar | Pendente |
+
 ## v1.14: destruição mais dramática, dinamite, balões e 80 peças novas
 
 | Nº | O que fazer | O que deve acontecer | Situação |

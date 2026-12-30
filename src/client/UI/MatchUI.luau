@@ -104,7 +104,7 @@ function MatchUI.new(translate: (string) -> string, actions: Actions): MatchUI
 	padding.Parent = info
 	local skipButton = button("skip", translate("match.skip"), NEUTRAL, screen, actions.skip)
 	skipButton.TextSize = 12
-	skipButton.Position = UDim2.new(0, 8, 0, 178) -- embaixo do quadro, que tem duas linhas nessas fases
+	skipButton.Position = UDim2.new(0, 8, 0, 194) -- embaixo do quadro, que tem até três linhas nessas fases
 	skipButton.Size = UDim2.new(0, 150, 0, 36)
 
 	local big = label("Big", 44, screen)

@@ -66,6 +66,9 @@ function RaceTest.run(tools: Tools)
 		phase("Building", 3)
 	end
 
+	-- Estes testes conhecem a pista do campo; a do ferro-velho tem os dela.
+	(ReplicatedStorage:WaitForChild("TestSetup") :: RemoteFunction):InvokeServer({ Course = "Field", Event = "None" })
+
 	tools.Test("partida: entrar e sair da fila pelo botão, e a construção dura cinco minutos", function()
 		assert(string.find(gui.main.Text, "JOGAR") or string.find(gui.main.Text, "PLAY"), gui.main.Text)
 		refused("NotInMatch", "LeaveMatch")

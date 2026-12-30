@@ -31,7 +31,9 @@ Nada aqui é decisão aprovada. Quando você decidir, o valor vai para a configu
 | Batida acima de 80 studs/s sacode o veículo inteiro: longe dela, as peças sofrem 30% do dano | ver arquivo | `VehicleConfig.Damage` |
 | Piloto ejetado: fica mole por 3,5 s | ver arquivo | `VehicleConfig.Eject` |
 | Ferro-velho: impulso, rampas, pilhas, barris, martelos e prensas | ver arquivo | `ScrapyardConfig` |
-| Barris na pista de corrida: 7 trios | ver arquivo | `MatchConfig.Track.Barrels` |
+| Corrida no ferro-velho: circuito, obstáculos e atalho | ver arquivo | `ScrapRaceConfig` |
+| Eventos das corridas: quando, quanto dura e que força têm | ver arquivo | `ScrapRaceConfig.Events` |
+| Barris na pista do campo: 7 trios | ver arquivo | `MatchConfig.Track.Barrels` |
 | Replay: 2,5 s antes e 3 s depois da batida, em três câmeras | ver arquivo | `ReplayTimeline` |
 | Limite de luzes | 8 | `BuildConfig.Limits.MaxLights` |
 | Giro com o botão direito: para de 15 em 15 graus e fica reto a menos de 20 | ver arquivo | `BuildConfig.DragTurn` |
@@ -52,7 +54,7 @@ Nada aqui é decisão aprovada. Quando você decidir, o valor vai para a configu
 | Parado: mexer-se menos de 4 studs em 30 s | ver arquivo | `MatchConfig.Elimination` |
 | Sucata por corrida: 20 por participar, 30 por chegar, e 50, 30 ou 20 para os três primeiros | ver arquivo | `MatchConfig.Reward` |
 | Chegada do modo sem motor: a 3600 studs da largada. O **Carrinho sem motor** chega; o **Carro pronto** sem o motor para perto de 3260 | ver arquivo | `MatchConfig.ScrapCart` |
-| Pista de corrida de teste: 8,6 mil studs, menos de 2 minutos. O documento pede de 5 a 8 minutos, que ficam para os mapas da Fase 7 | ver arquivo | `MatchConfig.Track` |
+| Pista do campo: 8,6 mil studs, menos de 2 minutos. O documento pede de 5 a 8 | ver arquivo | `MatchConfig.Track` |
 | Aderência de cada tipo de roda em cada chão | ver arquivo | `VehicleConfig.WheelGrip` |
 | Batida segura até 30 studs/s (era 25; a rampa de 60 graus chegava perto disso sem bater); peça se solta com 40% da vida | ver arquivo | `VehicleConfig.Damage` |
 
@@ -135,12 +137,21 @@ As próximas ideias, tiradas do Garry's Mod, estão em `docs/ESTUDO_GARRYS_MOD.m
 
 ## Fase 7
 
-Começou pela 1.13. O **ferro-velho** existe como lugar de teste livre, com perigos e explosões. Ainda faltam:
+O **ferro-velho** está pronto para a corrida com motor desde a 1.15: circuito sorteado a cada partida, três voltas, um atalho, bifurcação, um evento principal com aviso e um raro. Ainda faltam:
 
-- Corrida dentro dele, nos dois modos, com rotas alternativas e atalhos.
-- Evento principal de cada corrida, com aviso, e eventos raros (8.6).
+- O ferro-velho no modo sem motor, que precisa de uma descida. Hoje esse modo só tem o morro, e sem eventos.
 - Litoral e Região montanhosa.
-- Geração procedural, que muda os traçados e obstáculos a cada partida (8.5).
+- Pontes, elevadores e plataformas (8.4).
+
+### Regras que escolhi na 1.15
+
+1. A primeira corrida do servidor é no ferro-velho. Depois, o lugar não se repete: com dois lugares, eles se alternam.
+2. São três voltas de uns 6.300 studs. Com o **Carro pronto**, cada uma leva cerca de um minuto e meio; a corrida toda fica perto de quatro minutos e meio. O documento pede de 5 a 8.
+3. O evento principal começa entre 35 e 70 segundos depois da largada, com 7 segundos de aviso, em um de dois trechos (três, na pista do campo). Todos passam por ele, mas não no mesmo instante.
+4. O evento raro sai em 15% das corridas.
+5. Em todo obstáculo sobra uma passagem de pelo menos 46 studs; o maior veículo tem 40. A exceção é a prensa do atalho, que o fecha por um instante.
+6. O atalho conta a distância que ele economiza. Sair da pista por outro lugar continua não contando.
+7. Barris, caixas e o que caiu nos eventos não voltam até a corrida acabar.
 
 As sugestões para deixar o jogo mais engraçado estão em [ESTUDO_DIVERSAO.md](ESTUDO_DIVERSAO.md).
 

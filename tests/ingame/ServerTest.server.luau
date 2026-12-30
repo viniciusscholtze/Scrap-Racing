@@ -8,6 +8,16 @@ local finish = Instance.new("RemoteEvent")
 finish.Name = "FinishTest"
 finish.Parent = ReplicatedStorage
 
+-- Os testes escolhem o lugar da corrida e o evento. MatchService só lê isto dentro do Studio.
+local setup = Instance.new("RemoteFunction")
+setup.Name = "TestSetup"
+setup.OnServerInvoke = function(_, values)
+	for _, name in { "Course", "Seed", "Event" } do
+		(ReplicatedStorage:WaitForChild("Match") :: any):SetAttribute(`Test{name}`, values[name])
+	end
+end
+setup.Parent = ReplicatedStorage
+
 local unitPassed, unitFailed = UnitTests.run()
 
 -- O armazenamento de verdade só existe em jogo publicado: aqui, um falso que pode falhar.
@@ -82,4 +92,4 @@ end
 finish.OnServerEvent:Connect(function(_, passed, failed, report)
 	endWith(passed, failed, report)
 end)
-task.delay(1250, endWith, 0, 1, "[FALHOU] o cliente não terminou em 1250 s")
+task.delay(1550, endWith, 0, 1, "[FALHOU] o cliente não terminou em 1550 s")

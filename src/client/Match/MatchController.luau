@@ -9,15 +9,15 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local MatchConfig = require(ReplicatedStorage.Shared.Config.MatchConfig)
-local CartTrack = require(ReplicatedStorage.Shared.Race.CartTrack)
-local RaceTrack = require(ReplicatedStorage.Shared.Race.RaceTrack)
 local Texts = require(ReplicatedStorage.Shared.Config.Texts)
+local Sounds = require(script.Parent.Parent.Effects.Sounds)
 local ClientNet = require(script.Parent.Parent.Net.ClientNet)
 local MatchUI = require(script.Parent.Parent.UI.MatchUI)
 
 local METERS_PER_STUD = 0.28 -- a mesma escala do velocímetro
 local REFRESH_SECONDS = 0.1
 local ATTRIBUTE_DELAY = 0.15
+local ALARM_BEEPS, ALARM_EVERY = 5, 0.45
 
 local MatchController = {}
 
@@ -61,6 +61,10 @@ local function remaining(): number
 	return if endsAt then endsAt - workspace:GetServerTimeNow() else 0
 end
 
+local function raceLength(): number
+	return (board:GetAttribute("RaceLength") :: number?) or 0
+end
+
 local function modeName(): string
 	return translate(if board:GetAttribute("Mode") == "ScrapCart" then "match.modeCart" else "match.modeRace")
 end
@@ -80,7 +84,7 @@ local function describe(): string
 		end
 		return ""
 	elseif phase == "Building" then
-		return fill("match.building", clock(remaining()), count)
+		return `{fill("match.building", clock(remaining()), count)}\n{translate(`course.{board:GetAttribute("Course")}`)}`
 	elseif phase == "Countdown" then
 		return translate("match.lineUp")
 	elseif get("RaceStatus") == "Racing" and get("MatchMode") == "ScrapCart" then
@@ -92,19 +96,25 @@ local function describe(): string
 			get("RacePlace") or 1,
 			board:GetAttribute("RacerCount") or 1,
 			meters(run),
-			meters(CartTrack.RaceLength),
+			meters(raceLength()),
 			meters(math.max(run, best))
 		)
 	elseif get("RaceStatus") == "Racing" then
 		local startedAt = (board:GetAttribute("StartedAt") :: number?) or workspace:GetServerTimeNow()
-		local left = math.max(0, RaceTrack.RaceLength - ((get("RaceDistance") :: number?) or 0))
-		return fill(
+		local left = math.max(0, raceLength() - ((get("RaceDistance") :: number?) or 0))
+		local laps = (board:GetAttribute("Laps") :: number?) or 1
+		local text = fill(
 			"match.racing",
 			get("RacePlace") or 1,
 			board:GetAttribute("RacerCount") or 1,
 			meters(left),
 			raceTime(math.max(0, workspace:GetServerTimeNow() - startedAt))
 		)
+		if laps > 1 then
+			local lap = ((get("RaceDistance") :: number?) or 0) // (board:GetAttribute("LapLength") :: number) + 1
+			text ..= `\n{fill("match.lap", math.min(lap, laps), laps)}`
+		end
+		return text
 	end
 	local isLast = board:GetAttribute("Attempt") == board:GetAttribute("Attempts")
 	return translate(if isLast then "match.watching" else "match.nextAttempt")
@@ -214,6 +224,19 @@ local function onPhaseChanged()
 	refresh()
 end
 
+-- O aviso de um evento: texto na tela e alarme.
+local function onEvent()
+	if get("RaceStatus") ~= "Racing" then
+		return
+	end
+	ui:announce(translate(`event.{board:GetAttribute("EventKind")}`), false)
+	for _ = 1, ALARM_BEEPS do
+		local camera = workspace.CurrentCamera :: Camera
+		Sounds.play("alarm", camera.CFrame.Position, 1.5, 0.7)
+		task.wait(ALARM_EVERY)
+	end
+end
+
 function MatchController.start()
 	board = ReplicatedStorage:WaitForChild("Match")
 	ui = MatchUI.new(translate, {
@@ -237,6 +260,7 @@ function MatchController.start()
 		end,
 	})
 	board:GetAttributeChangedSignal("Phase"):Connect(onPhaseChanged)
+	board:GetAttributeChangedSignal("EventCount"):Connect(onEvent)
 	player:GetAttributeChangedSignal("RaceStatus"):Connect(onStatusChanged)
 	refresh()
 	while true do

@@ -32,6 +32,8 @@ local ImpactModel = require(script.Parent.Parent.Vehicle.ImpactModel)
 local VehicleConfig = require(ReplicatedStorage.Shared.Config.VehicleConfig)
 local MatchConfig = require(ReplicatedStorage.Shared.Config.MatchConfig)
 local RaceTrack = require(ReplicatedStorage.Shared.Race.RaceTrack)
+local ScrapRaceConfig = require(ReplicatedStorage.Shared.Config.ScrapRaceConfig)
+local ScrapRaceLayout = require(ReplicatedStorage.Shared.Race.ScrapRaceLayout)
 local TrackPath = require(ReplicatedStorage.Shared.Race.TrackPath)
 local CartTrack = require(ReplicatedStorage.Shared.Race.CartTrack)
 local RaceReferee = require(script.Parent.Parent.Match.RaceReferee)
@@ -855,6 +857,65 @@ local tests: { [string]: () -> () } = {
 				assert((slot - RaceTrack.gridSlot(other).Position).Magnitude > 40, "lugares perto demais")
 			end
 		end
+	end,
+	["ferro-velho: todo circuito sorteado tem passagem, obstáculos longe da largada e muda com o sorteio"] = function()
+		for _, kind in ScrapRaceLayout.Kinds do
+			assert(ScrapRaceLayout.freeLane(kind) >= ScrapRaceConfig.FreeLane, `{kind} fecha a pista`)
+		end
+		local lengths = {}
+		for seed = 1, 25 do
+			local layout = ScrapRaceLayout.generate(seed)
+			local lap, start = layout.LapLength, ScrapRaceConfig.StartLine
+			lengths[math.round(lap)] = true
+			assert(lap > 5800 and lap < 7000, `volta de {lap}`)
+			near(layout.Finish, start + lap * ScrapRaceConfig.Laps)
+			-- A volta fecha no mesmo lugar em que começou.
+			near((layout.Path:frameAt(start).Position - layout.Path:frameAt(start + lap).Position).Magnitude, 0)
+			local found = {}
+			local places = table.clone(layout.Zones)
+			for _, obstacle in layout.Obstacles do
+				found[obstacle.Kind] = true
+				if obstacle.Kind == "Fork" then
+					local before, after = layout.Path:frameAt(obstacle.At - 170), layout.Path:frameAt(obstacle.At + 170)
+					assert(before.LookVector:Dot(after.LookVector) > 0.999, `bifurcação na curva, circuito {seed}`)
+				end
+				table.insert(places, obstacle.At)
+			end
+			for _, kind in ScrapRaceLayout.Kinds do
+				assert(found[kind], `sem {kind} no circuito {seed}`)
+			end
+			for index, at in places do
+				assert(at > start + 350 and at < start + lap - 250, `obstáculo na largada: {at}`)
+				for other = 1, index - 1 do
+					assert(math.abs(at - places[other]) > 240, "obstáculos perto demais")
+				end
+			end
+			local shortcut = layout.Shortcuts[1]
+			assert(shortcut.To - shortcut.From > (shortcut.B - shortcut.A).Magnitude + 100, "o atalho não compensa")
+		end
+		local different = 0
+		for _ in lengths do
+			different += 1
+		end
+		assert(different > 15, `só {different} circuitos diferentes`)
+		near(ScrapRaceLayout.generate(3).LapLength, ScrapRaceLayout.generate(3).LapLength)
+	end,
+	["corrida: o atalho conta, mas só para quem entrou pela boca"] = function()
+		local layout = ScrapRaceLayout.generate(5)
+		local shortcut = layout.Shortcuts[2]
+		local track: RaceReferee.Track = { Path = layout.Path, HalfWidth = 95, StartLine = 180, Finish = layout.Finish, Shortcuts = layout.Shortcuts }
+		local function through(from: number): number
+			local judge = RaceReferee.new(track, 0)
+			judge:add("a", layout.Path:frameAt(180).Position)
+			judge.racers.a.Progress = from
+			judge.racers.a.LastPosition = layout.Path:frameAt(from).Position
+			local middle = shortcut.A:Lerp(shortcut.B, 0.5)
+			judge.racers.a.Budget = 1e9
+			judge:sample("a", 1, middle)
+			return judge.racers.a.Progress
+		end
+		near(through(shortcut.From - 50), (shortcut.From + shortcut.To) / 2)
+		near(through(shortcut.From - 700), shortcut.From - 700)
 	end,
 	["corrida: chegada, ordem e tempo entre dois quadros"] = function()
 		local judge = sampleRace({ "a", "b", "c" })

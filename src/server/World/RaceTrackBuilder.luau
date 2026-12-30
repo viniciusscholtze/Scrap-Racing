@@ -1,12 +1,13 @@
 --[[
 	Monta por código a pista provisória das corridas, no campo ao lado da oficina: chão, muros,
-	largada, chegada e muretas. Os mapas definitivos são da Fase 7.
+	largada, chegada e muretas. É um dos dois lugares da corrida com motor (ver Courses).
 ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local MatchConfig = require(ReplicatedStorage.Shared.Config.MatchConfig)
 local RaceTrack = require(ReplicatedStorage.Shared.Race.RaceTrack)
 local PropService = require(script.Parent.PropService)
+local TrackPieces = require(script.Parent.TrackPieces)
 local WorldParts = require(script.Parent.WorldParts)
 
 local RaceTrackBuilder = {}
@@ -17,12 +18,6 @@ local CHECKER = 10
 local ARCH_HEIGHT = 34
 local WHITE = Color3.fromRGB(240, 240, 240)
 local START, FINISH = Color3.fromRGB(90, 220, 110), Color3.fromRGB(255, 170, 40)
-local COLORS: { [string]: Color3 } = {
-	Asphalt = Color3.fromRGB(72, 75, 80),
-	Ground = Color3.fromRGB(120, 88, 60),
-	Sand = Color3.fromRGB(214, 192, 138),
-	Grass = Color3.fromRGB(104, 150, 78),
-}
 
 local function at(distance: number): CFrame
 	return CFrame.new(0, RaceTrack.SurfaceY, 0) * RaceTrack.Path:frameAt(distance)
@@ -30,21 +25,8 @@ end
 
 local function buildSection(index: number, parent: Instance)
 	local track = MatchConfig.Track
-	local section = RaceTrack.Path.sections[index]
-	local middle = at(section.Start + section.Length / 2)
-	-- Nas curvas, cada trecho avança um pouco sobre o vizinho para não sobrar buraco do lado de fora.
-	local overlap = math.tan(math.rad(track.CornerStep)) * (track.Width / 2 + WALL)
-	local length = section.Length + overlap
-	-- Um pouco de diferença na altura evita que dois trechos sobrepostos fiquem piscando.
-	local lower = CFrame.new(0, -1 - (index % 2) * 0.02, 0)
-	WorldParts.block(
-		"Track",
-		Vector3.new(track.Width, 2, length),
-		middle * lower,
-		COLORS[section.Surface],
-		(Enum.Material :: any)[section.Surface],
-		parent
-	)
+	TrackPieces.floor(RaceTrack.Path, index, RaceTrack.SurfaceY, track.Width, track.CornerStep, parent)
+	local middle, length = TrackPieces.span(RaceTrack.Path, index, RaceTrack.SurfaceY, track.Width, track.CornerStep)
 	for _, side in { -1, 1 } do
 		WorldParts.block(
 			"TrackWall",

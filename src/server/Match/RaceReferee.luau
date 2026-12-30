@@ -26,7 +26,9 @@ export type Racer = {
 	AdvanceSince: number,
 }
 -- RestBelowY: abaixo desta altura é plano, e um carrinho sem motor que parou não anda mais.
-export type Track = { Path: TrackPath.TrackPath, HalfWidth: number, StartLine: number, Finish: number, RestBelowY: number? }
+-- Shortcuts: caminhos em linha reta, de A a B, que valem da distância From à To da pista.
+export type Shortcut = { From: number, To: number, A: Vector3, B: Vector3, HalfWidth: number }
+export type Track = { Path: TrackPath.TrackPath, HalfWidth: number, StartLine: number, Finish: number, RestBelowY: number?, Shortcuts: { Shortcut }? }
 -- O que ficou de uma tentativa. Distance conta da linha de largada.
 export type Outcome = { Status: "Racing" | "Finished" | "Out", Reason: Reason?, Distance: number, Time: number }
 type Data = { track: Track, racers: { [any]: Racer }, startedAt: number }
@@ -36,6 +38,7 @@ RaceReferee.__index = RaceReferee
 export type RaceReferee = typeof(setmetatable({} :: Data, RaceReferee))
 
 local EDGE = 6 -- folga para um veículo encostado no muro
+local MOUTH = 200 -- até esta distância antes da boca, dá para entrar no atalho
 -- Quando a conexão engasga, a posição chega aos pulos: até isto de atraso é tolerado.
 local MAX_LAG = 1
 -- O quanto da pista é examinado em volta do veículo: o mais longe a que ele pode ter ido.
@@ -85,6 +88,25 @@ function RaceReferee.eliminate(self: RaceReferee, id: any, reason: Reason, now: 
 	end
 end
 
+-- Em que distância da pista o veículo está, ou nil se está fora dela. before: onde estava há um instante.
+local function findProgress(track: Track, position: Vector3, before: number): number?
+	local progress, offset = track.Path:locate(position, before, REACH)
+	if progress and offset <= track.HalfWidth + EDGE then
+		return progress
+	end
+	local point = Vector3.new(position.X, 0, position.Z)
+	for _, shortcut in track.Shortcuts or {} do
+		if before > shortcut.From - MOUTH and before < shortcut.To + EDGE then
+			local way = shortcut.B - shortcut.A
+			local share = math.clamp((point - shortcut.A):Dot(way) / way:Dot(way), 0, 1)
+			if (shortcut.A + way * share - point).Magnitude <= shortcut.HalfWidth + EDGE then
+				return shortcut.From + share * (shortcut.To - shortcut.From)
+			end
+		end
+	end
+	return nil
+end
+
 -- Chamado a cada quadro com a posição do veículo.
 function RaceReferee.sample(self: RaceReferee, id: any, now: number, position: Vector3)
 	local racer = self.racers[id]
@@ -103,8 +125,8 @@ function RaceReferee.sample(self: RaceReferee, id: any, now: number, position: V
 	end
 
 	local before = racer.Progress
-	local progress, offset = self.track.Path:locate(position, before, REACH)
-	if progress and offset <= self.track.HalfWidth + EDGE then
+	local progress = findProgress(self.track, position, before)
+	if progress then
 		racer.Progress = progress
 		racer.Best = math.max(racer.Best, progress)
 		local finish = self.track.Finish
